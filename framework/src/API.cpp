@@ -11,10 +11,10 @@ extern "C" __declspec(dllexport) bool ImageWriter_Instance_Intialize(HImageWrite
         return false;
     }
 
-    HMODULE hDll = LoadLibrary("ImageWriterCore");
+    HMODULE hDll = LoadLibrary("GameBotCore");
 
     if(!hDll){
-        fprintf(stderr, "ImageWriter_Instance_Intialize: ImageWriterCore library could not load\n");
+        fprintf(stderr, "ImageWriter_Instance_Intialize: GameBotCore library could not load\n");
         return false;
     }
     

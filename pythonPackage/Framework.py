@@ -30,7 +30,7 @@ class Framework(ctypes.Structure):
 
     def __init__(self):
         
-        self.runtimeLib = ctypes.CDLL("./ImageWriterAPI.dll")
+        self.runtimeLib = ctypes.CDLL("./GameBotAPI.dll")
 
         self.runtimeLib.ImageWriter_Instance_Intialize.argtypes = [ctypes.POINTER(Framework)]
         self.runtimeLib.ImageWriter_Instance_Intialize.restype = ctypes.c_bool

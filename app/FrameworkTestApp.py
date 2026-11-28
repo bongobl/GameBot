@@ -1,6 +1,6 @@
 import pygame, threading, time, ctypes, tkinter as tk
 from ctypes import *
-import ImageWriterPackage as iw
+import GameBotPackage as gb
 
 def runShapesLatticeTest():
 
@@ -8,7 +8,7 @@ def runShapesLatticeTest():
 
     input("Press Enter")
 
-    transformReply = iw.TransformReply();
+    transformReply = gb.TransformReply();
     if not imageWriter.GetCameraTransform(transformReply):
         print(f"ImageWriter: {transformReply.message.decode('utf-8')}")
     else:
@@ -23,27 +23,27 @@ def runShapesLatticeTest():
     startX = (dimX - 1) / 2 * spacingX
     startY = (dimY - 1) / 2 * spacingY
 
-    addEntityReply = iw.AddEntityReply()
+    addEntityReply = gb.AddEntityReply()
 
     for i in range(dimY):
         for j in range(dimX):
 
             if not imageWriter.AddEntity(
                 addEntityReply,
-                iw.EntityData(
-                    entityType = iw.EntityType.ELLIPSE, 
-                    transform = iw.Transform(position = iw.Vec2(x = j * spacingX - startX, y = i * spacingY - startY), orientation = 0, scale = 1),
-                    color = iw.Color(red = 1, green = 0, blue = 0, alpha = 1),
+                gb.EntityData(
+                    entityType = gb.EntityType.ELLIPSE, 
+                    transform = gb.Transform(position = gb.Vec2(x = j * spacingX - startX, y = i * spacingY - startY), orientation = 0, scale = 1),
+                    color = gb.Color(red = 1, green = 0, blue = 0, alpha = 1),
                     zOrder = -1,
-                    ellipse = iw.EllipseData(halfExtents = iw.Vec2(0.5, 0.35))
+                    ellipse = gb.EllipseData(halfExtents = gb.Vec2(0.5, 0.35))
                 )
             ):
                 print(f"ImageWriter: {addEntityReply.message.decode('utf-8')}")
     
-    plainReply = iw.PlainReply();
-    entityDataReply = iw.EntityDataReply()
+    plainReply = gb.PlainReply();
+    entityDataReply = gb.EntityDataReply()
     input("Press Enter")
-    if imageWriter.GetEntityData(entityDataReply, iw.EntityQuerySpec(entityId=26)):
+    if imageWriter.GetEntityData(entityDataReply, gb.EntityQuerySpec(entityId=26)):
         entity26Pos = entityDataReply.entityData.transform.position;
         print(f"Found entity: pos = ({entity26Pos.x}, {entity26Pos.y})")
     else:
@@ -52,7 +52,7 @@ def runShapesLatticeTest():
     if not imageWriter.RemoveEntity(plainReply, 26):
         print(f"ImageWriter: {plainReply.message.decode('utf-8')}")
 
-    if not imageWriter.GetEntityData(entityDataReply, iw.EntityQuerySpec(entityId=26)):
+    if not imageWriter.GetEntityData(entityDataReply, gb.EntityQuerySpec(entityId=26)):
         print(f"Correct not-found entity: {entityDataReply.message.decode('utf-8')}")
 
     input("Press Enter")
@@ -64,12 +64,12 @@ def runShapesLatticeTest():
         for j in range(dimX):
             if not imageWriter.AddEntity(
                 addEntityReply,
-                iw.EntityData(
-                    entityType = iw.EntityType.RECTANGLE, 
-                    transform = iw.Transform(position = iw.Vec2(x = j * spacingX - startX, y = i * spacingY - startY), orientation = 0, scale = 1),
-                    color = iw.Color(red = 0, green = 1, blue = 1, alpha = 1),
+                gb.EntityData(
+                    entityType = gb.EntityType.RECTANGLE, 
+                    transform = gb.Transform(position = gb.Vec2(x = j * spacingX - startX, y = i * spacingY - startY), orientation = 0, scale = 1),
+                    color = gb.Color(red = 0, green = 1, blue = 1, alpha = 1),
                     zOrder = -1,
-                    rectangle = iw.RectangleData(halfExtents = iw.Vec2(0.5, 0.35))
+                    rectangle = gb.RectangleData(halfExtents = gb.Vec2(0.5, 0.35))
                 )
             ):
                 print(f"ImageWriter: {addEntityReply.message.decode('utf-8')}")
@@ -77,14 +77,14 @@ def runShapesLatticeTest():
     input("Press Enter")
     if not imageWriter.ModifyEntity(
         plainReply,
-        iw.EntityData(
-            entityType = iw.EntityType.ELLIPSE, 
-            transform = iw.Transform(position = iw.Vec2(x = 3, y = 2)),
-            color = iw.Color(red = 1, green = 0, blue = 0, alpha = 1),
+        gb.EntityData(
+            entityType = gb.EntityType.ELLIPSE, 
+            transform = gb.Transform(position = gb.Vec2(x = 3, y = 2)),
+            color = gb.Color(red = 1, green = 0, blue = 0, alpha = 1),
             zOrder = 47,
-            ellipse = iw.EllipseData(halfExtents = iw.Vec2(1, 0.7)),
+            ellipse = gb.EllipseData(halfExtents = gb.Vec2(1, 0.7)),
             entityId = 57,
-            fieldsToModify = iw.EntityDataModifiable.TYPE | iw.EntityDataModifiable.COLOR | iw.EntityDataModifiable.POSITION | iw.EntityDataModifiable.Z_ORDER,
+            fieldsToModify = gb.EntityDataModifiable.TYPE | gb.EntityDataModifiable.COLOR | gb.EntityDataModifiable.POSITION | gb.EntityDataModifiable.Z_ORDER,
         )
     ):
         print(f"ImageWriter: {plainReply.message.decode('utf-8')}")
@@ -102,15 +102,15 @@ def runShapesLatticeTest():
         for j in range(dimX):
             if not imageWriter.AddEntity(
                 addEntityReply,
-                iw.EntityData(
-                    entityType = iw.EntityType.TRIANGLE, 
-                    transform = iw.Transform(position = iw.Vec2(x = j * spacingX - startX, y = i * spacingY - startY), orientation = 0, scale = 1),
-                    color = iw.Color(red = 1, green = 1, blue = 0, alpha = 1),
+                gb.EntityData(
+                    entityType = gb.EntityType.TRIANGLE, 
+                    transform = gb.Transform(position = gb.Vec2(x = j * spacingX - startX, y = i * spacingY - startY), orientation = 0, scale = 1),
+                    color = gb.Color(red = 1, green = 1, blue = 0, alpha = 1),
                     zOrder = -1,
-                    triangle = iw.TriangleData(
-                        point1 = iw.Vec2(-0.5, 0.35), 
-                        point2 = iw.Vec2(-0.5, -0.35), 
-                        point3 = iw.Vec2(0.5, 0)
+                    triangle = gb.TriangleData(
+                        point1 = gb.Vec2(-0.5, 0.35), 
+                        point2 = gb.Vec2(-0.5, -0.35), 
+                        point3 = gb.Vec2(0.5, 0)
                     )
                 )
             ):
@@ -125,16 +125,16 @@ def runEntityParentingTest():
     
     imageWriter = window.framework
 
-    addEntityReply = iw.AddEntityReply()
-    plainReply = iw.PlainReply();
+    addEntityReply = gb.AddEntityReply()
+    plainReply = gb.PlainReply();
 
     if not imageWriter.AddEntity(
         addEntityReply,
-        iw.EntityData(
-            entityType = iw.EntityType.ELLIPSE, 
-            transform = iw.Transform(position = iw.Vec2(x = 2.5, y = 1), orientation = 0, scale = 1),
-            color = iw.Color(red = 1, green = 0, blue = 0, alpha = 1),
-            ellipse = iw.EllipseData(halfExtents = iw.Vec2(3, 2))
+        gb.EntityData(
+            entityType = gb.EntityType.ELLIPSE, 
+            transform = gb.Transform(position = gb.Vec2(x = 2.5, y = 1), orientation = 0, scale = 1),
+            color = gb.Color(red = 1, green = 0, blue = 0, alpha = 1),
+            ellipse = gb.EllipseData(halfExtents = gb.Vec2(3, 2))
         )
     ):
         print(f"ImageWriter: {addEntityReply.message.decode('utf-8')}")
@@ -143,13 +143,13 @@ def runEntityParentingTest():
     input("Press Enter")
     if not imageWriter.AddEntity(
         addEntityReply,
-        iw.EntityData(
-            entityType = iw.EntityType.RECTANGLE, 
-            transform = iw.Transform(position = iw.Vec2(x = -20, y = -4), orientation = 0, scale = 1),
-            color = iw.Color(red = 1, green = 0, blue = 1, alpha = 1),
-            rectangle = iw.RectangleData(halfExtents = iw.Vec2(2, 1.5)),
+        gb.EntityData(
+            entityType = gb.EntityType.RECTANGLE, 
+            transform = gb.Transform(position = gb.Vec2(x = -20, y = -4), orientation = 0, scale = 1),
+            color = gb.Color(red = 1, green = 0, blue = 1, alpha = 1),
+            rectangle = gb.RectangleData(halfExtents = gb.Vec2(2, 1.5)),
             parentEntityId = ellipseId,
-            transformSpace = iw.TransformSpace.WORLD
+            transformSpace = gb.TransformSpace.WORLD
         )
     ):
         print(f"ImageWriter: {addEntityReply.message.decode('utf-8')}")
@@ -158,15 +158,15 @@ def runEntityParentingTest():
     input("Press Enter")
     if not imageWriter.AddEntity(
         addEntityReply,
-        iw.EntityData(
-            entityType = iw.EntityType.TRIANGLE, 
-            transform = iw.Transform(position = iw.Vec2(x = 8, y = -5), orientation = 0, scale = 1),
-            color = iw.Color(red = 0.5, green = 1, blue = 0.5, alpha = 1),
+        gb.EntityData(
+            entityType = gb.EntityType.TRIANGLE, 
+            transform = gb.Transform(position = gb.Vec2(x = 8, y = -5), orientation = 0, scale = 1),
+            color = gb.Color(red = 0.5, green = 1, blue = 0.5, alpha = 1),
             zOrder = -1,
-            triangle = iw.TriangleData(
-                point1 = iw.Vec2(-1, 0.7), 
-                point2 = iw.Vec2(-1, -0.7), 
-                point3 = iw.Vec2(1, 0)
+            triangle = gb.TriangleData(
+                point1 = gb.Vec2(-1, 0.7), 
+                point2 = gb.Vec2(-1, -0.7), 
+                point3 = gb.Vec2(1, 0)
             ),
             parentEntityId = rectId
         )
@@ -178,10 +178,10 @@ def runEntityParentingTest():
     input("Press Enter")
     if not imageWriter.ModifyEntity(
         plainReply,
-        iw.EntityData(
+        gb.EntityData(
             entityId = triangleId,
             parentEntityId = ellipseId,
-            fieldsToModify = iw.EntityDataModifiable.PARENT,
+            fieldsToModify = gb.EntityDataModifiable.PARENT,
         )
     ):
         print(f"ImageWriter: {plainReply.message.decode('utf-8')}")
@@ -189,9 +189,9 @@ def runEntityParentingTest():
 
 if __name__ == "__main__":
 
-    ttt = iw.Transform()
+    ttt = gb.Transform()
     # create UI
-    window = iw.Window(name = "My Test App", windowSize="960x740")    
+    window = gb.Window(name = "Framework Test App", windowSize="960x740")    
     
     apiThread = threading.Thread(target = runShapesLatticeTest)
     apiThread.start()

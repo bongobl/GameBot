@@ -193,7 +193,7 @@ Scene::Scene(int64_t windowHandle, RenderConfig renderConfig) :
 	}
 	else {
 		m_isWindowSelfManaged = true;
-		m_pWindow = new sf::RenderWindow(sf::VideoMode({ 1920 / 2, 1480 / 2 }), "Image Writer App", sf::State::Windowed, settings);
+		m_pWindow = new sf::RenderWindow(sf::VideoMode({ 1920 / 2, 1480 / 2 }), "GameBot self managed window", sf::State::Windowed, settings);
 
 		m_pWindow->setKeyRepeatEnabled(false);
 	}

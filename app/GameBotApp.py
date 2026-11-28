@@ -1,6 +1,6 @@
 import socket, threading, time, errno, ctypes, tkinter as tk
 from ctypes import *
-import ImageWriterPackage as iw
+import GameBotPackage as gb
 
 # Winsock Constant: Socket operation on non-socket
 WSAENOTSOCK = 10038
@@ -18,13 +18,13 @@ def runNetworkService():
         # Prevent "Address already in use" errors upon restart
         serverSocket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 
-        serverSocket.bind((iw.HOST_IP, iw.PORT))
+        serverSocket.bind((gb.HOST_IP, gb.PORT))
         serverSocket.listen()
 
         # continually come back here to listen for new clients after previous ones disconnect
         while True:
 
-            print(f"Server: listening on {iw.HOST_IP}:{iw.PORT}...\n")
+            print(f"Server: listening on {gb.HOST_IP}:{gb.PORT}...\n")
 
             # listening state: wait here until a client connects
             if 'connToClient' in globals():
@@ -51,105 +51,105 @@ def runNetworkService():
 
                     # wait here and receive command from client
                     commandBuffer = bytearray()
-                    status, errorMessage = iw.receiveMessage(buffer = commandBuffer, connection = connToClient, size = iw.COMMAND_SIZE)
+                    status, errorMessage = gb.receiveMessage(buffer = commandBuffer, connection = connToClient, size = gb.COMMAND_SIZE)
                     if not status:
                         # print error message and return to listening state
                         print(errorMessage)
                         break
 
-                    command = iw.Command(int.from_bytes(commandBuffer))
+                    command = gb.Command(int.from_bytes(commandBuffer))
 
                     # wait here and receive message from client
                     paramsBuffer = bytearray()
                     
                     match command:
                         
-                        case iw.Command.SetCameraTransform:
+                        case gb.Command.SetCameraTransform:
                             
-                            status, errorMessage = iw.receiveMessage(buffer = paramsBuffer, connection = connToClient, size = ctypes.sizeof(iw.Transform))
+                            status, errorMessage = gb.receiveMessage(buffer = paramsBuffer, connection = connToClient, size = ctypes.sizeof(gb.Transform))
                             if not status:
                                 # print error message and return to listening state
                                 print(errorMessage)
                                 break
 
                             # deserialize params
-                            transform = iw.Transform.from_buffer_copy(paramsBuffer)
+                            transform = gb.Transform.from_buffer_copy(paramsBuffer)
                             print(f"From client: {transform}")
 
-                            reply = iw.PlainReply()
+                            reply = gb.PlainReply()
                             framework.SetCameraTransform(reply, transform)
 
                             if not sendReplyToApp(reply):
                                 break;
 
-                        case iw.Command.GetCameraTransform:
+                        case gb.Command.GetCameraTransform:
 
                             print("From client: Getting the camera transform")
 
-                            reply = iw.TransformReply()
+                            reply = gb.TransformReply()
                             framework.GetCameraTransform(reply)
 
                             if not sendReplyToApp(reply):
                                 break;
 
-                        case iw.Command.AddEntity:
+                        case gb.Command.AddEntity:
 
-                            status, errorMessage = iw.receiveMessage(buffer = paramsBuffer, connection = connToClient, size = ctypes.sizeof(iw.EntityData))
+                            status, errorMessage = gb.receiveMessage(buffer = paramsBuffer, connection = connToClient, size = ctypes.sizeof(gb.EntityData))
                             if not status:
                                 # print error message and return to listening state
                                 print(errorMessage)
                                 break
 
                             # deserialize params
-                            entityParams = iw.EntityData.from_buffer_copy(paramsBuffer)
+                            entityParams = gb.EntityData.from_buffer_copy(paramsBuffer)
                             print(f"From client: {entityParams}")
 
                             
-                            reply = iw.AddEntityReply()
+                            reply = gb.AddEntityReply()
                             framework.AddEntity(reply, entityParams)
 
                             if not sendReplyToApp(reply):
                                 break;
 
-                        case iw.Command.ModifyEntity:
+                        case gb.Command.ModifyEntity:
 
-                            status, errorMessage = iw.receiveMessage(buffer = paramsBuffer, connection = connToClient, size = ctypes.sizeof(iw.EntityData))
+                            status, errorMessage = gb.receiveMessage(buffer = paramsBuffer, connection = connToClient, size = ctypes.sizeof(gb.EntityData))
                             if not status:
                                 # print error message and return to listening state
                                 print(errorMessage)
                                 break
 
                             # deserialize params
-                            entityParams = iw.EntityData.from_buffer_copy(paramsBuffer)
+                            entityParams = gb.EntityData.from_buffer_copy(paramsBuffer)
                             print(f"Modifying entity with id {entityParams.entityId} From client: {entityParams}")
 
                             
-                            reply = iw.PlainReply()
+                            reply = gb.PlainReply()
                             framework.ModifyEntity(reply, entityParams)
 
                             if not sendReplyToApp(reply):
                                 break;
                             
-                        case iw.Command.GetEntityData:
+                        case gb.Command.GetEntityData:
                             
-                            status, errorMessage = iw.receiveMessage(buffer = paramsBuffer, connection = connToClient, size = ctypes.sizeof(iw.EntityQuerySpec))
+                            status, errorMessage = gb.receiveMessage(buffer = paramsBuffer, connection = connToClient, size = ctypes.sizeof(gb.EntityQuerySpec))
                             if not status:
                                 # print error message and return to listening state
                                 print(errorMessage)
                                 break
                             
-                            querySpec = iw.EntityQuerySpec.from_buffer_copy(paramsBuffer)
+                            querySpec = gb.EntityQuerySpec.from_buffer_copy(paramsBuffer)
                             print(f"Getting data on entity: {querySpec}")
 
-                            reply = iw.EntityDataReply()
+                            reply = gb.EntityDataReply()
                             framework.GetEntityData(reply, querySpec)
 
                             if not sendReplyToApp(reply):
                                 break;
 
-                        case iw.Command.GetSceneSnapshot:
+                        case gb.Command.GetSceneSnapshot:
                             
-                            status, errorMessage = iw.receiveMessage(buffer = paramsBuffer, connection = connToClient, size = ctypes.sizeof(ctypes.c_uint8))
+                            status, errorMessage = gb.receiveMessage(buffer = paramsBuffer, connection = connToClient, size = ctypes.sizeof(ctypes.c_uint8))
                             if not status:
                                 # print error message and return to listening state
                                 print(errorMessage)
@@ -158,15 +158,15 @@ def runNetworkService():
                             transformSpace = ctypes.c_uint8.from_buffer_copy(paramsBuffer)
 
                             # capture atomic snapshot of scene at this moment
-                            frameworkReply = iw.PlainReply()
-                            snapshot = iw.Snapshot()
+                            frameworkReply = gb.PlainReply()
+                            snapshot = gb.Snapshot()
                             framework.MakeSnapshot(frameworkReply, snapshot, transformSpace)
 
                             # if the snapshot was not successfully produced, do nothing else
                             # here and return to listening mode, client will have also received the
                             # failure and will likely issue a disconnect command
                             if not frameworkReply.success:
-                                reply = iw.NumEntitiesReply(success = frameworkReply.success, message = frameworkReply.message, numEntities = 0)
+                                reply = gb.NumEntitiesReply(success = frameworkReply.success, message = frameworkReply.message, numEntities = 0)
                                 if not sendReplyToApp(reply):
                                     break;
                                 continue
@@ -174,7 +174,7 @@ def runNetworkService():
                             # send num entities back to client (so it can define SceneSnapshotReply accordingly)
                             numShapshotEntities = ctypes.c_uint64()
                             framework.GetNumEntitiesFromSnapshot(frameworkReply, snapshot, numShapshotEntities)
-                            reply = iw.NumEntitiesReply(success = frameworkReply.success, message = frameworkReply.message, numEntities = numShapshotEntities)
+                            reply = gb.NumEntitiesReply(success = frameworkReply.success, message = frameworkReply.message, numEntities = numShapshotEntities)
 
                             # return num entites to client
                             if not sendReplyToApp(reply):
@@ -191,10 +191,10 @@ def runNetworkService():
                             class SceneSnapshotReply(ctypes.Structure):
                                 _fields_ = [
                                     ("success", ctypes.c_bool),
-                                    ("message", ctypes.c_char * iw.MAX_REPLY_MESSAGE_LENGTH),
-                                    ("cameraTransform", iw.Transform),
+                                    ("message", ctypes.c_char * gb.MAX_REPLY_MESSAGE_LENGTH),
+                                    ("cameraTransform", gb.Transform),
                                     ("cameraWidthFromHeight", ctypes.c_float), # only used when getting camera transform
-                                    ("entitiesData", iw.EntityData * reply.numEntities),
+                                    ("entitiesData", gb.EntityData * reply.numEntities),
                                 ]
 
                                 def __str__(self):
@@ -219,9 +219,9 @@ def runNetworkService():
 
                             framework.DisposeSnapshot(frameworkReply, snapshot)
 
-                        case iw.Command.RemoveEntity:
+                        case gb.Command.RemoveEntity:
                             
-                            status, errorMessage = iw.receiveMessage(buffer = paramsBuffer, connection = connToClient, size = ctypes.sizeof(ctypes.c_uint64))
+                            status, errorMessage = gb.receiveMessage(buffer = paramsBuffer, connection = connToClient, size = ctypes.sizeof(ctypes.c_uint64))
                             if not status:
                                 # print error message and return to listening state
                                 print(errorMessage)
@@ -230,23 +230,23 @@ def runNetworkService():
                             entityId = ctypes.c_uint64.from_buffer_copy(paramsBuffer)
                             print(f"From client: Removing entity with id {entityId.value}")
 
-                            reply = iw.PlainReply()
+                            reply = gb.PlainReply()
                             framework.RemoveEntity(reply, entityId)
 
                             if not sendReplyToApp(reply):
                                 break;
 
-                        case iw.Command.RemoveAllEntities:
+                        case gb.Command.RemoveAllEntities:
 
                             print("From client: removing all entities from scene")
 
-                            reply = iw.PlainReply()
+                            reply = gb.PlainReply()
                             framework.RemoveAllEntities(reply)
 
                             if not sendReplyToApp(reply):
                                 break;
 
-                        case iw.Command.Disconnecting:
+                        case gb.Command.Disconnecting:
                             
                             print(f"Client at {clientAddr} gracefully disconnected\n\n")
 
@@ -257,7 +257,7 @@ def runNetworkService():
                             
                         case _:
                             print("Unrecognized command")
-                            reply = iw.PlainReply()
+                            reply = gb.PlainReply()
                             reply.success = False,
                             reply.message = ("Unrecognized command sent to ImageWriterApp over socket").encode('utf-8')
 
@@ -274,7 +274,7 @@ def sendReplyToApp(reply) -> bool:
     replyBuffer = bytes(reply)
 
     # send reply to client
-    sendStatus, sendResultMessage = iw.sendMessage(buffer = replyBuffer, connection = connToClient)
+    sendStatus, sendResultMessage = gb.sendMessage(buffer = replyBuffer, connection = connToClient)
 
     if not sendStatus:
         # print error message and return to listening state
@@ -288,7 +288,7 @@ def sendReplyToApp(reply) -> bool:
 if __name__ == "__main__":
 
     # create UI
-    window = iw.Window(name = "ImageWriter App", windowSize="960x740")   
+    window = gb.Window(name = "GameBot", windowSize="960x740")   
 
     serviceThread = threading.Thread(target = runNetworkService)
     serviceThread.start()

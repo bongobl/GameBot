@@ -745,7 +745,6 @@ void EntityList::API_modifyEntity(PlainReply* pReply, EntityData params)
 		// note zOrder is read unconditionally here rather than checking ENTITY_DATA_MODIFIABLE_Z_ORDER
 		addChildToParent(pEntity, pNewParentEntity, params.zOrder, entityIter, &message);
 
-		// TODO: fix... FOR NOW: hardcode true or false
 		pEntity->syncTransforms(params.fieldsToModify & ENTITY_DATA_MODIFIABLE_REPARENT_PRESERVE_LOCAL_TRANSFORM);
 
 	} // END reparent
