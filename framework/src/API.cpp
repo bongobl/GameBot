@@ -4,24 +4,24 @@
 // Note: It is important that this file remains free of any C++ constructs or else GNU won't
 // be able to build it into a dll that python can load
 
-extern "C" __declspec(dllexport) bool ImageWriter_Instance_Intialize(HImageWriterInstance* pInstance)
+extern "C" __declspec(dllexport) bool GameBot_Instance_Intialize(HGameBotInstance* pInstance)
 {
     if(!pInstance){
-        fprintf(stderr, "ImageWriter_Instance_Intialize: pInstance was null\n");
+        fprintf(stderr, "GameBot_Instance_Intialize: pInstance was null\n");
         return false;
     }
 
     HMODULE hDll = LoadLibrary("GameBotCore");
 
     if(!hDll){
-        fprintf(stderr, "ImageWriter_Instance_Intialize: GameBotCore library could not load\n");
+        fprintf(stderr, "GameBot_Instance_Intialize: GameBotCore library could not load\n");
         return false;
     }
     
     PfnCore_Instance_Initialize pfnCore_Instance_Initialize = (PfnCore_Instance_Initialize)GetProcAddress(hDll, "instance_initialize");
 
     if(pfnCore_Instance_Initialize == NULL){
-        fprintf(stderr, "ImageWriter_Instance_Intialize: CoreEntry function instance_initialize could not load\n");
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function instance_initialize could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -29,7 +29,7 @@ extern "C" __declspec(dllexport) bool ImageWriter_Instance_Intialize(HImageWrite
     PfnCore_Instance_Dispose pfnCore_Instance_Dispose = (PfnCore_Instance_Dispose)GetProcAddress(hDll, "instance_dispose");
 
     if (pfnCore_Instance_Dispose == NULL) {
-        fprintf(stderr, "ImageWriter_Instance_Intialize: CoreEntry function instance_dispose could not load\n");
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function instance_dispose could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -37,7 +37,7 @@ extern "C" __declspec(dllexport) bool ImageWriter_Instance_Intialize(HImageWrite
     PfnCore_Scene_Initialize pfnCore_Scene_Initialize = (PfnCore_Scene_Initialize)GetProcAddress(hDll, "scene_initialize");
 
     if (pfnCore_Scene_Initialize == NULL) {
-        fprintf(stderr, "ImageWriter_Instance_Intialize: CoreEntry function scene_initialize could not load\n");
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_initialize could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -45,7 +45,7 @@ extern "C" __declspec(dllexport) bool ImageWriter_Instance_Intialize(HImageWrite
     PfnCore_Scene_Dispose pfnCore_Scene_Dispose = (PfnCore_Scene_Dispose)GetProcAddress(hDll, "scene_dispose");
 
     if (pfnCore_Scene_Dispose == NULL) {
-        fprintf(stderr, "ImageWriter_Instance_Intialize: CoreEntry function scene_dispose could not load\n");
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_dispose could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -53,7 +53,7 @@ extern "C" __declspec(dllexport) bool ImageWriter_Instance_Intialize(HImageWrite
     PfnCore_Scene_UpdateFrame pfnCore_Scene_UpdateFrame = (PfnCore_Scene_UpdateFrame)GetProcAddress(hDll, "scene_updateFrame");
 
     if (pfnCore_Scene_UpdateFrame == NULL) {
-        fprintf(stderr, "ImageWriter_Instance_Intialize: CoreEntry function scene_updateFrame could not load\n");
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_updateFrame could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -61,7 +61,7 @@ extern "C" __declspec(dllexport) bool ImageWriter_Instance_Intialize(HImageWrite
     PfnCore_Scene_IsSelfManagedRenderWindowOpen pfnCore_Scene_IsSelfManagedRenderWindowOpen = (PfnCore_Scene_IsSelfManagedRenderWindowOpen)GetProcAddress(hDll, "scene_isSelfManagedRenderWindowOpen");
 
     if (pfnCore_Scene_IsSelfManagedRenderWindowOpen == NULL) {
-        fprintf(stderr, "ImageWriter_Instance_Intialize: CoreEntry function scene_isSelfManagedRenderWindowOpen could not load\n");
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_isSelfManagedRenderWindowOpen could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -69,7 +69,7 @@ extern "C" __declspec(dllexport) bool ImageWriter_Instance_Intialize(HImageWrite
     PfnCore_Scene_UpdateRenderConfig pfnCore_Scene_UpdateRenderConfig = (PfnCore_Scene_UpdateRenderConfig)GetProcAddress(hDll, "scene_updateRenderConfig");
 
     if (pfnCore_Scene_UpdateRenderConfig == NULL) {
-        fprintf(stderr, "ImageWriter_Instance_Intialize: CoreEntry function scene_updateRenderConfig could not load\n");
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_updateRenderConfig could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -77,7 +77,7 @@ extern "C" __declspec(dllexport) bool ImageWriter_Instance_Intialize(HImageWrite
     PfnCore_Scene_SetCameraTransform pfnCore_Scene_SetCameraTransform = (PfnCore_Scene_SetCameraTransform)GetProcAddress(hDll, "scene_setCameraTransform");
 
     if (pfnCore_Scene_SetCameraTransform == NULL) {
-        fprintf(stderr, "ImageWriter_Instance_Intialize: CoreEntry function scene_getCameraTransform could not load\n");
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_getCameraTransform could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -85,7 +85,7 @@ extern "C" __declspec(dllexport) bool ImageWriter_Instance_Intialize(HImageWrite
     PfnCore_Scene_GetCameraTransform pfnCore_Scene_GetCameraTransform = (PfnCore_Scene_GetCameraTransform)GetProcAddress(hDll, "scene_getCameraTransform");
 
     if (pfnCore_Scene_GetCameraTransform == NULL) {
-        fprintf(stderr, "ImageWriter_Instance_Intialize: CoreEntry function scene_getCameraTransform could not load\n");
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_getCameraTransform could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -93,7 +93,7 @@ extern "C" __declspec(dllexport) bool ImageWriter_Instance_Intialize(HImageWrite
     PfnCore_Scene_UpdateScreenSpaceCameraControlRig pfnCore_Scene_UpdateScreenSpaceCameraControlRig = (PfnCore_Scene_UpdateScreenSpaceCameraControlRig)GetProcAddress(hDll, "scene_updateScreenSpaceCameraControlRig");
 
     if (pfnCore_Scene_UpdateScreenSpaceCameraControlRig == NULL) {
-        fprintf(stderr, "ImageWriter_Instance_Intialize: CoreEntry function scene_updateScreenSpaceCameraControlRig could not load\n");
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_updateScreenSpaceCameraControlRig could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -101,7 +101,7 @@ extern "C" __declspec(dllexport) bool ImageWriter_Instance_Intialize(HImageWrite
     PfnCore_Scene_AddEntity pfnCore_Scene_AddEntity = (PfnCore_Scene_AddEntity)GetProcAddress(hDll, "scene_addEntity");
 
     if (pfnCore_Scene_AddEntity == NULL) {
-        fprintf(stderr, "ImageWriter_Instance_Intialize: CoreEntry function scene_addEntity could not load\n");
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_addEntity could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -109,7 +109,7 @@ extern "C" __declspec(dllexport) bool ImageWriter_Instance_Intialize(HImageWrite
     PfnCore_Scene_ModifyEntity pfnCore_Scene_ModifyEntity = (PfnCore_Scene_ModifyEntity)GetProcAddress(hDll, "scene_modifyEntity");
 
     if (pfnCore_Scene_AddEntity == NULL) {
-        fprintf(stderr, "ImageWriter_Instance_Intialize: CoreEntry function scene_modifyEntity could not load\n");
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_modifyEntity could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -117,7 +117,7 @@ extern "C" __declspec(dllexport) bool ImageWriter_Instance_Intialize(HImageWrite
     PfnCore_Scene_GetEntityData pfnCore_Scene_GetEntityData = (PfnCore_Scene_GetEntityData)GetProcAddress(hDll, "scene_getEntityData");
 
     if (pfnCore_Scene_GetEntityData == NULL) {
-        fprintf(stderr, "ImageWriter_Instance_Intialize: CoreEntry function scene_getEntityData could not load\n");
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_getEntityData could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -125,7 +125,7 @@ extern "C" __declspec(dllexport) bool ImageWriter_Instance_Intialize(HImageWrite
     PfnCore_Scene_RemoveEntity pfnCore_Scene_RemoveEntity = (PfnCore_Scene_RemoveEntity)GetProcAddress(hDll, "scene_removeEntity");
 
     if (pfnCore_Scene_RemoveEntity == NULL) {
-        fprintf(stderr, "ImageWriter_Instance_Intialize: CoreEntry function scene_removeEntity could not load\n");
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_removeEntity could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -133,7 +133,7 @@ extern "C" __declspec(dllexport) bool ImageWriter_Instance_Intialize(HImageWrite
     PfnCore_Scene_RemoveAllEntities pfnCore_Scene_removeAllEntities = (PfnCore_Scene_RemoveAllEntities)GetProcAddress(hDll, "scene_removeAllEntities");
 
     if (pfnCore_Scene_removeAllEntities == NULL) {
-        fprintf(stderr, "ImageWriter_Instance_Intialize: CoreEntry function scene_removeAllEntities could not load\n");
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_removeAllEntities could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -141,7 +141,7 @@ extern "C" __declspec(dllexport) bool ImageWriter_Instance_Intialize(HImageWrite
     PfnCore_Scene_MakeSnapshot pfnCore_Scene_MakeSnapshot = (PfnCore_Scene_MakeSnapshot)GetProcAddress(hDll, "scene_makeSnapshot");
 
     if (pfnCore_Scene_MakeSnapshot == NULL) {
-        fprintf(stderr, "ImageWriter_Instance_Intialize: CoreEntry function scene_makeSnapshot could not load\n");
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_makeSnapshot could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -175,10 +175,10 @@ extern "C" __declspec(dllexport) bool ImageWriter_Instance_Intialize(HImageWrite
     return pInstanceData->pfnCore_Instance_Initialize(pInstanceData);
 }
 
-extern "C" __declspec(dllexport) bool ImageWriter_Instance_Dispose(HImageWriterInstance* pInstance)
+extern "C" __declspec(dllexport) bool GameBot_Instance_Dispose(HGameBotInstance* pInstance)
 {
     if (!pInstance || !pInstance->pData) {
-        fprintf(stderr, "ImageWriter_Instance_Dispose: instance or instance->pData was null\n");
+        fprintf(stderr, "GameBot_Instance_Dispose: instance or instance->pData was null\n");
         return false;
     }
     InstanceData* pInstanceData = (InstanceData*)pInstance->pData;
@@ -193,10 +193,10 @@ extern "C" __declspec(dllexport) bool ImageWriter_Instance_Dispose(HImageWriterI
     return coreDisposeResult;
 }
 
-extern "C" __declspec(dllexport) bool ImageWriter_Scene_Init(HImageWriterInstance instance, int64_t windowHandle, RenderConfig renderConfig)
+extern "C" __declspec(dllexport) bool GameBot_Scene_Init(HGameBotInstance instance, int64_t windowHandle, RenderConfig renderConfig)
 {
     if (!instance.pData) {
-        fprintf(stderr, "ImageWriter_Scene_Init: instance.pData was null\n");
+        fprintf(stderr, "GameBot_Scene_Init: instance.pData was null\n");
         return false;
     }
 
@@ -205,10 +205,10 @@ extern "C" __declspec(dllexport) bool ImageWriter_Scene_Init(HImageWriterInstanc
     return pInstanceData->pfnCore_Scene_Initialize(*pInstanceData, windowHandle, renderConfig);
 }
 
-extern "C" __declspec(dllexport) bool ImageWriter_Scene_Dispose(HImageWriterInstance instance)
+extern "C" __declspec(dllexport) bool GameBot_Scene_Dispose(HGameBotInstance instance)
 {
     if (!instance.pData) {
-        fprintf(stderr, "ImageWriter_Scene_Dispose: instance.pData was null\n");
+        fprintf(stderr, "GameBot_Scene_Dispose: instance.pData was null\n");
         return false;
     }
 
@@ -217,10 +217,10 @@ extern "C" __declspec(dllexport) bool ImageWriter_Scene_Dispose(HImageWriterInst
     return pInstanceData->pfnCore_Scene_Dispose(*pInstanceData);
 }
 
-extern "C" __declspec(dllexport) bool ImageWriter_Scene_UpdateFrame(HImageWriterInstance instance, float deltaTime)
+extern "C" __declspec(dllexport) bool GameBot_Scene_UpdateFrame(HGameBotInstance instance, float deltaTime)
 {
     if (!instance.pData) {
-        fprintf(stderr, "ImageWriter_Scene_UpdateFrame: instance.pData was null\n");
+        fprintf(stderr, "GameBot_Scene_UpdateFrame: instance.pData was null\n");
         return false;
     }
 
@@ -229,10 +229,10 @@ extern "C" __declspec(dllexport) bool ImageWriter_Scene_UpdateFrame(HImageWriter
     return pInstanceData->pfnCore_Scene_UpdateFrame(*pInstanceData, deltaTime);
 }
 
-extern "C" __declspec(dllexport) bool ImageWriter_Scene_IsSelfManagedRenderWindowOpen(HImageWriterInstance instance)
+extern "C" __declspec(dllexport) bool GameBot_Scene_IsSelfManagedRenderWindowOpen(HGameBotInstance instance)
 {
     if (!instance.pData) {
-        fprintf(stderr, "ImageWriter_Scene_IsSelfManagedRenderWindowOpen: instance.pData was null\n");
+        fprintf(stderr, "GameBot_Scene_IsSelfManagedRenderWindowOpen: instance.pData was null\n");
         return false;
     }
 
@@ -241,10 +241,10 @@ extern "C" __declspec(dllexport) bool ImageWriter_Scene_IsSelfManagedRenderWindo
     return pInstanceData->pfnCore_Scene_IsSelfManagedRenderWindowOpen(*pInstanceData);
 }
 
-extern "C" __declspec(dllexport) bool ImageWriter_Scene_UpdateRenderConfig(HImageWriterInstance instance, RenderConfig renderConfig)
+extern "C" __declspec(dllexport) bool GameBot_Scene_UpdateRenderConfig(HGameBotInstance instance, RenderConfig renderConfig)
 {
     if (!instance.pData) {
-        fprintf(stderr, "ImageWriter_Scene_UpdateRenderConfig: instance.pData was null\n");
+        fprintf(stderr, "GameBot_Scene_UpdateRenderConfig: instance.pData was null\n");
         return false;
     }
 
@@ -252,12 +252,12 @@ extern "C" __declspec(dllexport) bool ImageWriter_Scene_UpdateRenderConfig(HImag
     return pInstanceData->pfnCore_Scene_UpdateRenderConfig(*pInstanceData, renderConfig);
 }
 
-extern "C" __declspec(dllexport) bool ImageWriter_Scene_SetCameraTransform(HImageWriterInstance instance, PlainReply* pReply, Transform transform)
+extern "C" __declspec(dllexport) bool GameBot_Scene_SetCameraTransform(HGameBotInstance instance, PlainReply* pReply, Transform transform)
 {
     if (!instance.pData) {
-        fprintf(stderr, "ImageWriter_Scene_SetCameraTransform: instance.pData was null\n");
+        fprintf(stderr, "GameBot_Scene_SetCameraTransform: instance.pData was null\n");
         pReply->success = false;
-        strcpy(pReply->message, "App did not call ImageWriter_Scene_SetCameraTransform() from its underlying framework correctly");
+        strcpy(pReply->message, "App did not call GameBot_Scene_SetCameraTransform() from its underlying framework correctly");
         return false;
     }
     
@@ -265,12 +265,12 @@ extern "C" __declspec(dllexport) bool ImageWriter_Scene_SetCameraTransform(HImag
     return pInstanceData->pfnCore_Scene_SetCameraTransform(*pInstanceData, pReply, transform);
 }
 
-extern "C" __declspec(dllexport) bool ImageWriter_Scene_GetCameraTransform(HImageWriterInstance instance, TransformReply* pReply)
+extern "C" __declspec(dllexport) bool GameBot_Scene_GetCameraTransform(HGameBotInstance instance, TransformReply* pReply)
 {
     if (!instance.pData) {
-        fprintf(stderr, "ImageWriter_Scene_GetCameraTransform: instance.pData was null\n");
+        fprintf(stderr, "GameBot_Scene_GetCameraTransform: instance.pData was null\n");
         pReply->success = false;
-        strcpy(pReply->message, "App did not call ImageWriter_Scene_GetCameraTransform() from its underlying framework correctly");
+        strcpy(pReply->message, "App did not call GameBot_Scene_GetCameraTransform() from its underlying framework correctly");
         return false;
     }
 
@@ -278,7 +278,7 @@ extern "C" __declspec(dllexport) bool ImageWriter_Scene_GetCameraTransform(HImag
     return pInstanceData->pfnCore_Scene_GetCameraTransform(*pInstanceData, pReply);
 }
 
-extern "C" __declspec(dllexport) bool ImageWriter_Scene_UpdateScreenSpaceCameraControlRig(HImageWriterInstance instance, ScreenSpaceControls controls)
+extern "C" __declspec(dllexport) bool ImageWriter_Scene_UpdateScreenSpaceCameraControlRig(HGameBotInstance instance, ScreenSpaceControls controls)
 {
     if (!instance.pData) {
         fprintf(stderr, "ImageWriter_Scene_UpdateScreenSpaceCameraControlRig: instance.pData was null\n");
@@ -289,12 +289,12 @@ extern "C" __declspec(dllexport) bool ImageWriter_Scene_UpdateScreenSpaceCameraC
     return pInstanceData->pfnCore_Scene_UpdateScreenSpaceCameraControlRig(*pInstanceData, controls);
 }
 
-extern "C" __declspec(dllexport) bool ImageWriter_Scene_AddEntity(HImageWriterInstance instance, AddEntityReply* pReply, EntityData params)
+extern "C" __declspec(dllexport) bool GameBot_Scene_AddEntity(HGameBotInstance instance, AddEntityReply* pReply, EntityData params)
 {
     if(!instance.pData) {
-        fprintf(stderr, "ImageWriter_Scene_AddEntity: instance.pData was null\n");
+        fprintf(stderr, "GameBot_Scene_AddEntity: instance.pData was null\n");
         pReply->success = false;
-        strcpy(pReply->message, "App did not call ImageWriter_Scene_AddEntity() from its underlying framework correctly");
+        strcpy(pReply->message, "App did not call GameBot_Scene_AddEntity() from its underlying framework correctly");
         return false;
     }
     
@@ -302,12 +302,12 @@ extern "C" __declspec(dllexport) bool ImageWriter_Scene_AddEntity(HImageWriterIn
     return pInstanceData->pfnCore_Scene_AddEntity(*pInstanceData, pReply, params);
 }
 
-extern "C" __declspec(dllexport) bool ImageWriter_Scene_ModifyEntity(HImageWriterInstance instance, PlainReply* pReply, EntityData params)
+extern "C" __declspec(dllexport) bool GameBot_Scene_ModifyEntity(HGameBotInstance instance, PlainReply* pReply, EntityData params)
 {
     if (!instance.pData) {
-        fprintf(stderr, "ImageWriter_Scene_ModifyEntity: instance.pData was null\n");
+        fprintf(stderr, "GameBot_Scene_ModifyEntity: instance.pData was null\n");
         pReply->success = false;
-        strcpy(pReply->message, "App did not call ImageWriter_Scene_ModifyEntity() from its underlying framework correctly");
+        strcpy(pReply->message, "App did not call GameBot_Scene_ModifyEntity() from its underlying framework correctly");
         return false;
     }
 
@@ -315,36 +315,36 @@ extern "C" __declspec(dllexport) bool ImageWriter_Scene_ModifyEntity(HImageWrite
     return pInstanceData->pfnCore_Scene_ModifyEntity(*pInstanceData, pReply, params);
 }
 
-extern "C" __declspec(dllexport) bool ImageWriter_Scene_GetEntityData(HImageWriterInstance instance, EntityDataReply* pReply, EntityQuerySpec querySpec)
+extern "C" __declspec(dllexport) bool GameBot_Scene_GetEntityData(HGameBotInstance instance, EntityDataReply* pReply, EntityQuerySpec querySpec)
 {
     if (!instance.pData) {
-        fprintf(stderr, "ImageWriter_Scene_GetEntityData: instance.pData was null\n");
+        fprintf(stderr, "GameBot_Scene_GetEntityData: instance.pData was null\n");
         pReply->success = false;
-        strcpy(pReply->message, "App did not call ImageWriter_Scene_GetEntityData() from its underlying framework correctly");
+        strcpy(pReply->message, "App did not call GameBot_Scene_GetEntityData() from its underlying framework correctly");
         return false;
     }
 
     InstanceData* pInstanceData = (InstanceData*)instance.pData;
     return pInstanceData->pfnCore_Scene_GetEntityData(*pInstanceData, pReply, querySpec);
 }
-extern "C" __declspec(dllexport) bool ImageWriter_Scene_RemoveEntity(HImageWriterInstance instance, PlainReply* pReply, uint64_t entityId)
+extern "C" __declspec(dllexport) bool GameBot_Scene_RemoveEntity(HGameBotInstance instance, PlainReply* pReply, uint64_t entityId)
 {
     if (!instance.pData) {
-        fprintf(stderr, "ImageWriter_Scene_RemoveEntity: instance.pData was null\n");
+        fprintf(stderr, "GameBot_Scene_RemoveEntity: instance.pData was null\n");
         pReply->success = false;
-        strcpy(pReply->message, "App did not call ImageWriter_Scene_RemoveEntity() from its underlying framework correctly");
+        strcpy(pReply->message, "App did not call GameBot_Scene_RemoveEntity() from its underlying framework correctly");
         return false;
     }
 
     InstanceData* pInstanceData = (InstanceData*)instance.pData;
     return pInstanceData->pfnCore_Scene_RemoveEntity(*pInstanceData, pReply, entityId);
 }
-extern "C" __declspec(dllexport) bool ImageWriter_Scene_RemoveAllEntities(HImageWriterInstance instance, PlainReply* pReply)
+extern "C" __declspec(dllexport) bool GameBot_Scene_RemoveAllEntities(HGameBotInstance instance, PlainReply* pReply)
 {
     if (!instance.pData) {
-        fprintf(stderr, "ImageWriter_Scene_RemoveAllEntities: instance.pData was null\n");
+        fprintf(stderr, "GameBot_Scene_RemoveAllEntities: instance.pData was null\n");
         pReply->success = false;
-        strcpy(pReply->message, "App did not call ImageWriter_Scene_RemoveAllEntities() from its underlying framework correctly");
+        strcpy(pReply->message, "App did not call GameBot_Scene_RemoveAllEntities() from its underlying framework correctly");
         return false;
     }
 
@@ -352,7 +352,7 @@ extern "C" __declspec(dllexport) bool ImageWriter_Scene_RemoveAllEntities(HImage
     return pInstanceData->pfnCore_Scene_RemoveAllEntities(*pInstanceData, pReply);
 }
 
-extern "C" __declspec(dllexport) bool ImageWriter_Scene_MakeSnapshot(HImageWriterInstance instance, PlainReply* pReply, HSnapshot* pSnapshot, uint8_t transformSpace)
+extern "C" __declspec(dllexport) bool GameBot_Scene_MakeSnapshot(HGameBotInstance instance, PlainReply* pReply, HSnapshot* pSnapshot, uint8_t transformSpace)
 {
     if (!instance.pData) {
         fprintf(stderr, "ImageWriter_Scene_GetSnapshot: instance.pData was null\n");
@@ -384,13 +384,13 @@ extern "C" __declspec(dllexport) bool ImageWriter_Scene_MakeSnapshot(HImageWrite
     return result;
 }
 
-extern "C" __declspec(dllexport) bool ImageWriter_Scene_DisposeSnapshot(HSnapshot* pSnapshot, PlainReply* pReply)
+extern "C" __declspec(dllexport) bool GameBot_Scene_DisposeSnapshot(HSnapshot* pSnapshot, PlainReply* pReply)
 {
 
     if (!pSnapshot || !pSnapshot->pData) {
-        fprintf(stderr, "ImageWriter_Scene_DisposeSnapshot: either pSnapshot or pSnapshot->pData was null\n");
+        fprintf(stderr, "GameBot_Scene_DisposeSnapshot: either pSnapshot or pSnapshot->pData was null\n");
         pReply->success = false;
-        strcpy(pReply->message, "App did not call ImageWriter_Scene_DisposeSnapshot() from its underlying framework correctly");
+        strcpy(pReply->message, "App did not call GameBot_Scene_DisposeSnapshot() from its underlying framework correctly");
         return false;
     }
     
@@ -411,12 +411,12 @@ extern "C" __declspec(dllexport) bool ImageWriter_Scene_DisposeSnapshot(HSnapsho
     return true;
 }
 
-extern "C" __declspec(dllexport) bool ImageWriter_Snapshot_GetNumEntities(HSnapshot snapshot, PlainReply* pReply, uint64_t* pNumEntities)
+extern "C" __declspec(dllexport) bool GameBot_Snapshot_GetNumEntities(HSnapshot snapshot, PlainReply* pReply, uint64_t* pNumEntities)
 {
     if (!snapshot.pData) {
-        fprintf(stderr, "ImageWriter_Snapshot_GetNumEntities: snapshot.pData was null\n");
+        fprintf(stderr, "GameBot_Snapshot_GetNumEntities: snapshot.pData was null\n");
         pReply->success = false;
-        strcpy(pReply->message, "App did not call ImageWriter_Snapshot_GetNumEntities() from its underlying framework correctly");
+        strcpy(pReply->message, "App did not call GameBot_Snapshot_GetNumEntities() from its underlying framework correctly");
         return false;
     }
 
@@ -428,14 +428,14 @@ extern "C" __declspec(dllexport) bool ImageWriter_Snapshot_GetNumEntities(HSnaps
     return true;
 }
 
-extern "C" __declspec(dllexport) bool ImageWriter_Snapshot_ReadData(
+extern "C" __declspec(dllexport) bool GameBot_Snapshot_ReadData(
     HSnapshot snapshot, PlainReply* pReply, Transform* pCameraTransform,
     float* pCameraWidthFromHeight, uint64_t* pNumEntities, EntityData* pEntitiesData)
 {
     if (!snapshot.pData) {
-        fprintf(stderr, "ImageWriter_Snapshot_ReadData: snapshot.pData was null\n");
+        fprintf(stderr, "GameBot_Snapshot_ReadData: snapshot.pData was null\n");
         pReply->success = false;
-        strcpy(pReply->message, "App did not call ImageWriter_Snapshot_ReadData() from its underlying framework correctly");
+        strcpy(pReply->message, "App did not call GameBot_Snapshot_ReadData() from its underlying framework correctly");
         return false;
     }
 
