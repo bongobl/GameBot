@@ -53,14 +53,14 @@ class Framework(ctypes.Structure):
         self.runtimeLib.GameBot_Scene_UpdateRenderConfig.argtypes = [Framework, RenderConfig]
         self.runtimeLib.GameBot_Scene_UpdateRenderConfig.restype = ctypes.c_bool
 
+        self.runtimeLib.GameBot_Scene_UpdateScreenSpaceCameraControlRig.argtypes = [Framework, ScreenSpaceControls]
+        self.runtimeLib.GameBot_Scene_UpdateScreenSpaceCameraControlRig.restype = ctypes.c_bool
+
         self.runtimeLib.GameBot_Scene_SetCameraTransform.argtypes = [Framework, ctypes.POINTER(PlainReply), Transform]
         self.runtimeLib.GameBot_Scene_SetCameraTransform.restype = ctypes.c_bool
 
         self.runtimeLib.GameBot_Scene_GetCameraTransform.argtypes = [Framework, ctypes.POINTER(TransformReply)]
         self.runtimeLib.GameBot_Scene_GetCameraTransform.restype = ctypes.c_bool
-
-        self.runtimeLib.ImageWriter_Scene_UpdateScreenSpaceCameraControlRig.argtypes = [Framework, ScreenSpaceControls]
-        self.runtimeLib.ImageWriter_Scene_UpdateScreenSpaceCameraControlRig.restype = ctypes.c_bool
 
         self.runtimeLib.GameBot_Scene_AddEntity.argtypes = [Framework, ctypes.POINTER(AddEntityReply), EntityData]
         self.runtimeLib.GameBot_Scene_AddEntity.restype = ctypes.c_bool
@@ -94,7 +94,7 @@ class Framework(ctypes.Structure):
 
     def Init(self, windowHandle, fnIsWindowOpen):
         if not self.runtimeLib.GameBot_Instance_Intialize(ctypes.byref(self)):
-            print("Image writer: Failed to create image writer instance")
+            print("GameBot: Failed to create GameBot framework instance")
             exit(1)
 
         # set function to tell render loop when window is still open
@@ -152,7 +152,7 @@ class Framework(ctypes.Structure):
         return self.runtimeLib.GameBot_Scene_GetCameraTransform(self, ctypes.byref(outReply))
 
     def UpdateScreenSpaceCameraControlRig(self, controls):
-        return self.runtimeLib.ImageWriter_Scene_UpdateScreenSpaceCameraControlRig(self, controls)
+        return self.runtimeLib.GameBot_Scene_UpdateScreenSpaceCameraControlRig(self, controls)
 
     def AddEntity(self, outReply, params):
         return self.runtimeLib.GameBot_Scene_AddEntity(self, ctypes.byref(outReply), params)

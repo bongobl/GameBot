@@ -52,7 +52,7 @@ set(CORE_SRC_FILES
 
 add_library(GameBotCore SHARED ${CORE_SRC_FILES} ${CORE_HEADER_FILES})
 
-set_target_properties(GameBotCore PROPERTIES FOLDER "ImageWriter")
+set_target_properties(GameBotCore PROPERTIES FOLDER "GameBot")
 set_target_properties(GameBotCore PROPERTIES PREFIX  "")
 target_compile_features(GameBotCore PRIVATE cxx_std_20)
 target_include_directories(GameBotCore PRIVATE ${ALL_INCLUDE_DIRS})
@@ -74,7 +74,7 @@ set(API_SRC_FILES
 
 add_library(GameBotAPI SHARED ${API_SRC_FILES} ${API_HEADER_FILES})
 
-set_target_properties(GameBotAPI PROPERTIES FOLDER "ImageWriter")
+set_target_properties(GameBotAPI PROPERTIES FOLDER "GameBot")
 set_target_properties(GameBotAPI PROPERTIES PREFIX  "")
 target_compile_features(GameBotAPI PRIVATE cxx_std_20)
 target_include_directories(GameBotAPI PRIVATE ${ALL_INCLUDE_DIRS})
@@ -91,7 +91,7 @@ add_executable(FrameworkTestApp ${TEST_APP_SRC_FILES})
 
 
 target_compile_features(FrameworkTestApp PRIVATE cxx_std_20)
-set_target_properties(FrameworkTestApp PROPERTIES FOLDER "ImageWriter/TestApp")
+set_target_properties(FrameworkTestApp PROPERTIES FOLDER "GameBot/TestApp")
 target_include_directories(FrameworkTestApp PRIVATE ${ALL_INCLUDE_DIRS})
 
 target_link_libraries(FrameworkTestApp GameBotAPI)

@@ -259,7 +259,7 @@ def runNetworkService():
                             print("Unrecognized command")
                             reply = gb.PlainReply()
                             reply.success = False,
-                            reply.message = ("Unrecognized command sent to ImageWriterApp over socket").encode('utf-8')
+                            reply.message = ("Unrecognized command sent to GameBotApp over socket").encode('utf-8')
 
                             if not sendReplyToApp(reply):
                                 break;

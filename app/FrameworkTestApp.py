@@ -4,15 +4,15 @@ import GameBotPackage as gb
 
 def runShapesLatticeTest():
 
-    imageWriter = window.framework
+    gameBotFramework = window.framework
 
     input("Press Enter")
 
     transformReply = gb.TransformReply();
-    if not imageWriter.GetCameraTransform(transformReply):
-        print(f"ImageWriter: {transformReply.message.decode('utf-8')}")
+    if not gameBotFramework.GetCameraTransform(transformReply):
+        print(f"GameBot framework error: {transformReply.message.decode('utf-8')}")
     else:
-        print(f"ImageWriter success: {transformReply.message.decode('utf-8')}")
+        print(f"GameBot framework success: {transformReply.message.decode('utf-8')}")
         print(f"camera scaleX = {transformReply.transform.scale * transformReply.cameraWidthFromHeight}, scaleY = {transformReply.transform.scale}")
 
     dimX = 8
@@ -28,7 +28,7 @@ def runShapesLatticeTest():
     for i in range(dimY):
         for j in range(dimX):
 
-            if not imageWriter.AddEntity(
+            if not gameBotFramework.AddEntity(
                 addEntityReply,
                 gb.EntityData(
                     entityType = gb.EntityType.ELLIPSE, 
@@ -38,31 +38,31 @@ def runShapesLatticeTest():
                     ellipse = gb.EllipseData(halfExtents = gb.Vec2(0.5, 0.35))
                 )
             ):
-                print(f"ImageWriter: {addEntityReply.message.decode('utf-8')}")
+                print(f"GameBot framework: {addEntityReply.message.decode('utf-8')}")
     
     plainReply = gb.PlainReply();
     entityDataReply = gb.EntityDataReply()
     input("Press Enter")
-    if imageWriter.GetEntityData(entityDataReply, gb.EntityQuerySpec(entityId=26)):
+    if gameBotFramework.GetEntityData(entityDataReply, gb.EntityQuerySpec(entityId=26)):
         entity26Pos = entityDataReply.entityData.transform.position;
         print(f"Found entity: pos = ({entity26Pos.x}, {entity26Pos.y})")
     else:
-        print(f"ImageWriter: {entityDataReply.message.decode('utf-8')}")
+        print(f"GameBot framework: {entityDataReply.message.decode('utf-8')}")
 
-    if not imageWriter.RemoveEntity(plainReply, 26):
-        print(f"ImageWriter: {plainReply.message.decode('utf-8')}")
+    if not gameBotFramework.RemoveEntity(plainReply, 26):
+        print(f"GameBot framework: {plainReply.message.decode('utf-8')}")
 
-    if not imageWriter.GetEntityData(entityDataReply, gb.EntityQuerySpec(entityId=26)):
+    if not gameBotFramework.GetEntityData(entityDataReply, gb.EntityQuerySpec(entityId=26)):
         print(f"Correct not-found entity: {entityDataReply.message.decode('utf-8')}")
 
     input("Press Enter")
-    if not imageWriter.RemoveAllEntities(plainReply):
-        print(f"ImageWriter: {plainReply.message.decode('utf-8')}")
+    if not gameBotFramework.RemoveAllEntities(plainReply):
+        print(f"GameBot framework: {plainReply.message.decode('utf-8')}")
 
     input("Press Enter")
     for i in range(dimY):
         for j in range(dimX):
-            if not imageWriter.AddEntity(
+            if not gameBotFramework.AddEntity(
                 addEntityReply,
                 gb.EntityData(
                     entityType = gb.EntityType.RECTANGLE, 
@@ -72,10 +72,10 @@ def runShapesLatticeTest():
                     rectangle = gb.RectangleData(halfExtents = gb.Vec2(0.5, 0.35))
                 )
             ):
-                print(f"ImageWriter: {addEntityReply.message.decode('utf-8')}")
+                print(f"GameBot framework: {addEntityReply.message.decode('utf-8')}")
     
     input("Press Enter")
-    if not imageWriter.ModifyEntity(
+    if not gameBotFramework.ModifyEntity(
         plainReply,
         gb.EntityData(
             entityType = gb.EntityType.ELLIPSE, 
@@ -87,20 +87,20 @@ def runShapesLatticeTest():
             fieldsToModify = gb.EntityDataModifiable.TYPE | gb.EntityDataModifiable.COLOR | gb.EntityDataModifiable.POSITION | gb.EntityDataModifiable.Z_ORDER,
         )
     ):
-        print(f"ImageWriter: {plainReply.message.decode('utf-8')}")
+        print(f"GameBot framework: {plainReply.message.decode('utf-8')}")
 
     input("Press Enter")
-    if not imageWriter.RemoveEntity(plainReply, 57):
-        print(f"ImageWriter: {plainReply.message.decode('utf-8')}")
+    if not gameBotFramework.RemoveEntity(plainReply, 57):
+        print(f"GameBot framework: {plainReply.message.decode('utf-8')}")
 
     input("Press Enter")
-    if not imageWriter.RemoveAllEntities(plainReply):
-        print(f"ImageWriter: {plainReply.message.decode('utf-8')}")
+    if not gameBotFramework.RemoveAllEntities(plainReply):
+        print(f"GameBot framework: {plainReply.message.decode('utf-8')}")
 
     input("Press Enter")
     for i in range(dimY):
         for j in range(dimX):
-            if not imageWriter.AddEntity(
+            if not gameBotFramework.AddEntity(
                 addEntityReply,
                 gb.EntityData(
                     entityType = gb.EntityType.TRIANGLE, 
@@ -114,21 +114,21 @@ def runShapesLatticeTest():
                     )
                 )
             ):
-                print(f"ImageWriter: {addEntityReply.message.decode('utf-8')}")
+                print(f"GameBot framework: {addEntityReply.message.decode('utf-8')}")
     
     input("Press Enter")
-    if not imageWriter.RemoveAllEntities(plainReply):
-        print(f"ImageWriter: {plainReply.message.decode('utf-8')}")
+    if not gameBotFramework.RemoveAllEntities(plainReply):
+        print(f"GameBot framework: {plainReply.message.decode('utf-8')}")
 
 
 def runEntityParentingTest():
     
-    imageWriter = window.framework
+    gameBotFramework = window.framework
 
     addEntityReply = gb.AddEntityReply()
     plainReply = gb.PlainReply();
 
-    if not imageWriter.AddEntity(
+    if not gameBotFramework.AddEntity(
         addEntityReply,
         gb.EntityData(
             entityType = gb.EntityType.ELLIPSE, 
@@ -137,11 +137,11 @@ def runEntityParentingTest():
             ellipse = gb.EllipseData(halfExtents = gb.Vec2(3, 2))
         )
     ):
-        print(f"ImageWriter: {addEntityReply.message.decode('utf-8')}")
+        print(f"GameBot framework: {addEntityReply.message.decode('utf-8')}")
     ellipseId = addEntityReply.entityId
 
     input("Press Enter")
-    if not imageWriter.AddEntity(
+    if not gameBotFramework.AddEntity(
         addEntityReply,
         gb.EntityData(
             entityType = gb.EntityType.RECTANGLE, 
@@ -152,11 +152,11 @@ def runEntityParentingTest():
             transformSpace = gb.TransformSpace.WORLD
         )
     ):
-        print(f"ImageWriter: {addEntityReply.message.decode('utf-8')}")
+        print(f"GameBot framework: {addEntityReply.message.decode('utf-8')}")
     rectId = addEntityReply.entityId;
 
     input("Press Enter")
-    if not imageWriter.AddEntity(
+    if not gameBotFramework.AddEntity(
         addEntityReply,
         gb.EntityData(
             entityType = gb.EntityType.TRIANGLE, 
@@ -171,12 +171,12 @@ def runEntityParentingTest():
             parentEntityId = rectId
         )
     ):
-        print(f"ImageWriter: {addEntityReply.message.decode('utf-8')}")
+        print(f"GameBot framework: {addEntityReply.message.decode('utf-8')}")
 
     triangleId = addEntityReply.entityId;
 
     input("Press Enter")
-    if not imageWriter.ModifyEntity(
+    if not gameBotFramework.ModifyEntity(
         plainReply,
         gb.EntityData(
             entityId = triangleId,
@@ -184,7 +184,7 @@ def runEntityParentingTest():
             fieldsToModify = gb.EntityDataModifiable.PARENT,
         )
     ):
-        print(f"ImageWriter: {plainReply.message.decode('utf-8')}")
+        print(f"GameBot framework: {plainReply.message.decode('utf-8')}")
 
 
 if __name__ == "__main__":
@@ -193,13 +193,13 @@ if __name__ == "__main__":
     # create UI
     window = gb.Window(name = "Framework Test App", windowSize="960x740")    
     
-    apiThread = threading.Thread(target = runShapesLatticeTest)
-    apiThread.start()
+    testThread = threading.Thread(target = runShapesLatticeTest)
+    testThread.start()
 
     # run UI
     window.onFrameUpdate()
     window.mainloop()
  
-    apiThread.join()
+    testThread.join()
 
     window.cleanUp()

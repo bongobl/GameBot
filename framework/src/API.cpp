@@ -252,6 +252,17 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_UpdateRenderConfig(HGameBotI
     return pInstanceData->pfnCore_Scene_UpdateRenderConfig(*pInstanceData, renderConfig);
 }
 
+extern "C" __declspec(dllexport) bool GameBot_Scene_UpdateScreenSpaceCameraControlRig(HGameBotInstance instance, ScreenSpaceControls controls)
+{
+    if (!instance.pData) {
+        fprintf(stderr, "GameBot_Scene_UpdateScreenSpaceCameraControlRig: instance.pData was null\n");
+        return false;
+    }
+
+    InstanceData* pInstanceData = (InstanceData*)instance.pData;
+    return pInstanceData->pfnCore_Scene_UpdateScreenSpaceCameraControlRig(*pInstanceData, controls);
+}
+
 extern "C" __declspec(dllexport) bool GameBot_Scene_SetCameraTransform(HGameBotInstance instance, PlainReply* pReply, Transform transform)
 {
     if (!instance.pData) {
@@ -276,17 +287,6 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_GetCameraTransform(HGameBotI
 
     InstanceData* pInstanceData = (InstanceData*)instance.pData;
     return pInstanceData->pfnCore_Scene_GetCameraTransform(*pInstanceData, pReply);
-}
-
-extern "C" __declspec(dllexport) bool ImageWriter_Scene_UpdateScreenSpaceCameraControlRig(HGameBotInstance instance, ScreenSpaceControls controls)
-{
-    if (!instance.pData) {
-        fprintf(stderr, "ImageWriter_Scene_UpdateScreenSpaceCameraControlRig: instance.pData was null\n");
-        return false;
-    }
-    
-    InstanceData* pInstanceData = (InstanceData*)instance.pData;
-    return pInstanceData->pfnCore_Scene_UpdateScreenSpaceCameraControlRig(*pInstanceData, controls);
 }
 
 extern "C" __declspec(dllexport) bool GameBot_Scene_AddEntity(HGameBotInstance instance, AddEntityReply* pReply, EntityData params)
@@ -355,16 +355,16 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_RemoveAllEntities(HGameBotIn
 extern "C" __declspec(dllexport) bool GameBot_Scene_MakeSnapshot(HGameBotInstance instance, PlainReply* pReply, HSnapshot* pSnapshot, uint8_t transformSpace)
 {
     if (!instance.pData) {
-        fprintf(stderr, "ImageWriter_Scene_GetSnapshot: instance.pData was null\n");
+        fprintf(stderr, "GameBot_Scene_MakeSnapshot: instance.pData was null\n");
         pReply->success = false;
-        strcpy(pReply->message, "App did not call ImageWriter_Scene_GetSnapshot() from its underlying framework correctly");
+        strcpy(pReply->message, "App did not call GameBot_Scene_MakeSnapshot() from its underlying framework correctly");
         return false;
     }
     
     if (!pSnapshot) {
-        fprintf(stderr, "ImageWriter_Scene_GetSnapshot: pSnapshot was null\n");
+        fprintf(stderr, "GameBot_Scene_MakeSnapshot: pSnapshot was null\n");
         pReply->success = false;
-        strcpy(pReply->message, "App did not call ImageWriter_Scene_GetSnapshot() from its underlying framework correctly");
+        strcpy(pReply->message, "App did not call GameBot_Scene_MakeSnapshot() from its underlying framework correctly");
         return false;
     }
 

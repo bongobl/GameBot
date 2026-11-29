@@ -1,4 +1,4 @@
-"""ImageWriter MCP server.
+"""GameBot MCP server.
 
 A stdio-based Model Context Protocol server. The Claude host app spawns this
 process on startup and communicates with it over stdin/stdout, so nothing here
@@ -19,26 +19,26 @@ from fastmcp.exceptions import ToolError
 
 # Logs go to stderr; stdout is reserved for the MCP protocol.
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger("imagewriter")
+logger = logging.getLogger("gamebot")
 
 
 mcp = FastMCP(
-    "ImageWriter",
+    "GameBot",
     instructions=(
-        "This server connects to an image writer application and tells it to draw whatever the user wishes. "
+        "This server connects to an active GameBot app instnace and tells it to draw whatever the user wishes. "
         "With every shape you draw, you specify a Transform describing its position, orientation and scale "
         "in the 2D world, in addition you can also query the camera Transform to see what the user is currently looking at"
     ),
 )
 
-def connectToImageWriterApp() -> bool:
+def connectToGameBotApp() -> bool:
 
     global connToServer
     
     try:
         connToServer = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         connToServer.connect((gb.HOST_IP, gb.PORT))
-        logger.info(f"Establised connection to image writer app!")
+        logger.info(f"Connecting to GameBot app")
     except (TimeoutError, ConnectionRefusedError) as e:
         logger.info(f"Connection attempt failed: {e}\nTrying again...")
         connToServer.close()
@@ -46,7 +46,7 @@ def connectToImageWriterApp() -> bool:
     
     return True
 
-def disconnectFromImageWriter():
+def disconnectFromGameBotApp():
 
     commIn = gb.Command.Disconnecting
     commandBuffer = bytes(commIn.value.to_bytes(gb.COMMAND_SIZE))
@@ -70,8 +70,8 @@ def communicateWithApp(
 
     # connect to app
     if connectAtStart:
-        if not connectToImageWriterApp():
-            raise ToolError("communicateWithApp(): Failed to connect to ImageWriter app")
+        if not connectToGameBotApp():
+            raise ToolError("communicateWithApp(): Failed to connect to GameBot app")
 
     # send data (command and optionally params) to app
     if command is not None:
@@ -80,8 +80,8 @@ def communicateWithApp(
         sendStatus, sendResultMessage = gb.sendMessage(buffer = commandBuffer, connection = connToServer)
         if not sendStatus:
             logger.error(f"Error sending command buffer to server: {sendResultMessage}\n\n")
-            disconnectFromImageWriter()
-            raise ToolError(f"communicateWithApp(): Failed to send command buffer to ImageWriter app: {sendResultMessage}")
+            disconnectFromGameBotApp()
+            raise ToolError(f"communicateWithApp(): Failed to send command buffer to GameBot app: {sendResultMessage}")
 
     # send params if required
     if params is not None:
@@ -90,8 +90,8 @@ def communicateWithApp(
 
         if not sendStatus:
             logger.error(f"Error sending params buffer to server: {sendResultMessage}\n\n")
-            disconnectFromImageWriter()
-            raise ToolError(f"communicateWithApp(): Failed to send params buffer to ImageWriter app: {sendResultMessage}")
+            disconnectFromGameBotApp()
+            raise ToolError(f"communicateWithApp(): Failed to send params buffer to GameBot app: {sendResultMessage}")
 
     # receive reply
     if ReplyType is not None:
@@ -102,8 +102,8 @@ def communicateWithApp(
         if not success:
             # log error message and return to connecting state
             logger.error(errorMessage)
-            disconnectFromImageWriter()
-            raise ToolError("communicateWithApp(): Failed to receive reply from ImageWriter app")
+            disconnectFromGameBotApp()
+            raise ToolError("communicateWithApp(): Failed to receive reply from GameBot app")
     
         # deserialize client message and log
         reply = ReplyType.from_buffer_copy(replyBuffer)
@@ -111,7 +111,7 @@ def communicateWithApp(
 
     # disconnect from app
     if disconnectAtEnd:
-        disconnectFromImageWriter()
+        disconnectFromGameBotApp()
 
     return reply
 
@@ -219,7 +219,7 @@ def queryScene0(
     fetchNumEntitiesReply = communicateWithApp(gb.Command.GetSceneSnapshot, transformSpaceRaw, gb.NumEntitiesReply, disconnectAtEnd = False)
 
     if not fetchNumEntitiesReply.success:
-        disconnectFromImageWriter() # prev call to communicateWithApp did not disconnect so we must call it manually here
+        disconnectFromGameBotApp() # prev call to communicateWithApp did not disconnect so we must call it manually here
         return gb.PlainReplyMCPPayload(success = False, message = fetchNumEntitiesReply.message.decode('utf-8'))
 
     # use numEntities to define snapshot payload that it will send us next
