@@ -24,7 +24,7 @@ add_subdirectory(external/SFML)
 set(SFML_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/external/SFML/include")
 
 ##################################   Core   ##################################
-project(ImageWriterCore)
+project(GameBotCore)
 
 set(FRAMEWORK_INCLUDE_DIR "${FRAMEWORK_DIR}/include")
 
@@ -36,12 +36,12 @@ set(ALL_INCLUDE_DIRS
 set(FRAMEWORK_SRC_DIR "${FRAMEWORK_DIR}/src")
 
 set(CORE_HEADER_FILES
-	"${FRAMEWORK_INCLUDE_DIR}/ImageWriter/CoreEntry.h"
-    "${FRAMEWORK_INCLUDE_DIR}/ImageWriter/CoreCommon.h"
-    "${FRAMEWORK_INCLUDE_DIR}/ImageWriter/Common.h"
-    "${FRAMEWORK_INCLUDE_DIR}/ImageWriter/CoreAndAPIShared.h"
-    "${FRAMEWORK_INCLUDE_DIR}/ImageWriter/Entity.h"
-    "${FRAMEWORK_INCLUDE_DIR}/ImageWriter/Scene.h"
+	"${FRAMEWORK_INCLUDE_DIR}/GameBot/CoreEntry.h"
+    "${FRAMEWORK_INCLUDE_DIR}/GameBot/CoreCommon.h"
+    "${FRAMEWORK_INCLUDE_DIR}/GameBot/Common.h"
+    "${FRAMEWORK_INCLUDE_DIR}/GameBot/CoreAndAPIShared.h"
+    "${FRAMEWORK_INCLUDE_DIR}/GameBot/Entity.h"
+    "${FRAMEWORK_INCLUDE_DIR}/GameBot/Scene.h"
 )
 
 set(CORE_SRC_FILES
@@ -50,34 +50,34 @@ set(CORE_SRC_FILES
     "${FRAMEWORK_SRC_DIR}/Scene.cpp"
 )
 
-add_library(ImageWriterCore SHARED ${CORE_SRC_FILES} ${CORE_HEADER_FILES})
+add_library(GameBotCore SHARED ${CORE_SRC_FILES} ${CORE_HEADER_FILES})
 
-set_target_properties(ImageWriterCore PROPERTIES FOLDER "ImageWriter")
-set_target_properties(ImageWriterCore PROPERTIES PREFIX  "")
-target_compile_features(ImageWriterCore PRIVATE cxx_std_20)
-target_include_directories(ImageWriterCore PRIVATE ${ALL_INCLUDE_DIRS})
+set_target_properties(GameBotCore PROPERTIES FOLDER "GameBot")
+set_target_properties(GameBotCore PROPERTIES PREFIX  "")
+target_compile_features(GameBotCore PRIVATE cxx_std_20)
+target_include_directories(GameBotCore PRIVATE ${ALL_INCLUDE_DIRS})
 
-target_link_libraries(ImageWriterCore sfml-graphics)
+target_link_libraries(GameBotCore sfml-graphics)
 
 ##################################   API   ##################################
-project(ImageWriterAPI)
+project(GameBotAPI)
 
 set(API_HEADER_FILES
-    "${FRAMEWORK_INCLUDE_DIR}/ImageWriter/Common.h"
-	"${FRAMEWORK_INCLUDE_DIR}/ImageWriter/API.h"
-    "${FRAMEWORK_INCLUDE_DIR}/ImageWriter/CoreAndAPIShared.h"
+    "${FRAMEWORK_INCLUDE_DIR}/GameBot/Common.h"
+	"${FRAMEWORK_INCLUDE_DIR}/GameBot/API.h"
+    "${FRAMEWORK_INCLUDE_DIR}/GameBot/CoreAndAPIShared.h"
 )
 
 set(API_SRC_FILES
 	"${FRAMEWORK_SRC_DIR}/API.cpp"
 )
 
-add_library(ImageWriterAPI SHARED ${API_SRC_FILES} ${API_HEADER_FILES})
+add_library(GameBotAPI SHARED ${API_SRC_FILES} ${API_HEADER_FILES})
 
-set_target_properties(ImageWriterAPI PROPERTIES FOLDER "ImageWriter")
-set_target_properties(ImageWriterAPI PROPERTIES PREFIX  "")
-target_compile_features(ImageWriterAPI PRIVATE cxx_std_20)
-target_include_directories(ImageWriterAPI PRIVATE ${ALL_INCLUDE_DIRS})
+set_target_properties(GameBotAPI PROPERTIES FOLDER "GameBot")
+set_target_properties(GameBotAPI PROPERTIES PREFIX  "")
+target_compile_features(GameBotAPI PRIVATE cxx_std_20)
+target_include_directories(GameBotAPI PRIVATE ${ALL_INCLUDE_DIRS})
 
 
 ##################################  Framework Test App   ##################################
@@ -91,42 +91,45 @@ add_executable(FrameworkTestApp ${TEST_APP_SRC_FILES})
 
 
 target_compile_features(FrameworkTestApp PRIVATE cxx_std_20)
-set_target_properties(FrameworkTestApp PROPERTIES FOLDER "ImageWriter/TestApp")
+set_target_properties(FrameworkTestApp PROPERTIES FOLDER "GameBot/TestApp")
 target_include_directories(FrameworkTestApp PRIVATE ${ALL_INCLUDE_DIRS})
 
-target_link_libraries(FrameworkTestApp ImageWriterAPI)
+target_link_libraries(FrameworkTestApp GameBotAPI)
 
 
 ##############################   Copy python files specifically to target directory  ###########################
 
+
 set(PYTHON_APP_FILES
     "${APP_DIR}/FrameworkTestApp.py"
-    "${APP_DIR}/ImageWriterApp.py"
+    "${APP_DIR}/GameBotApp.py"
 )
 
+# Python app files
 foreach(file ${PYTHON_APP_FILES})
 
     get_filename_component(filename ${file} NAME)
 
     add_custom_command(
-        TARGET ImageWriterAPI POST_BUILD
+        TARGET GameBotAPI POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${file}"
-            "$<TARGET_FILE_DIR:ImageWriterAPI>/${filename}"
-            COMMENT "Copying ${filename} to $<TARGET_FILE_DIR:ImageWriterAPI>"
+            "$<TARGET_FILE_DIR:GameBotAPI>/${filename}"
+            COMMENT "Copying ${filename} to $<TARGET_FILE_DIR:GameBotAPI>"
     )
 endforeach()
 
-add_custom_command(TARGET ImageWriterAPI POST_BUILD
+# Python package files
+add_custom_command(TARGET GameBotAPI POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/pythonPackage"
-        "$<TARGET_FILE_DIR:ImageWriterAPI>/ImageWriterPackage"
-        COMMENT "Copying files from pythonPackage to $<TARGET_FILE_DIR:ImageWriterAPI> under name ImageWriterPackage"
+        "$<TARGET_FILE_DIR:GameBotAPI>/GameBotPackage"
+        COMMENT "Copying files from pythonPackage to $<TARGET_FILE_DIR:GameBotAPI> under name GameBotPackage"
 )
 
 ##############################   Runtime Files  ###############################
 
-# these get copied to the IDE's running directory and the target directory
+# these get copied to the IDE's running directory AND the target directory
 set(RUNTIME_FILES
     "${APP_DIR}/gridShader.vert"
     "${APP_DIR}/entityShader.vert"
@@ -139,7 +142,7 @@ foreach(file ${RUNTIME_FILES})
 
     # IDE running directory
     add_custom_command(
-        TARGET ImageWriterCore POST_BUILD
+        TARGET GameBotCore POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${file}"
             "${CMAKE_CURRENT_BINARY_DIR}/${filename}"
@@ -148,23 +151,23 @@ foreach(file ${RUNTIME_FILES})
 
     # target directory
     add_custom_command(
-        TARGET ImageWriterCore POST_BUILD
+        TARGET GameBotCore POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${file}"
-            "$<TARGET_FILE_DIR:ImageWriterAPI>/${filename}"
-            COMMENT "Copying ${filename} to $<TARGET_FILE_DIR:ImageWriterAPI>"
+            "$<TARGET_FILE_DIR:GameBotAPI>/${filename}"
+            COMMENT "Copying ${filename} to $<TARGET_FILE_DIR:GameBotAPI>"
     )
 endforeach()
 
 # these go straight to the target directory
 if(WIN32) # This command is specific to Windows
     add_custom_command(
-        TARGET ImageWriterCore POST_BUILD
+        TARGET GameBotCore POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy
-            $<TARGET_RUNTIME_DLLS:ImageWriterCore> # Generator expression to get all runtime DLLs linked by ImageWriterCore
-            $<TARGET_FILE_DIR:ImageWriterCore>     # Generator expression for the output directory of ImageWriterCore
+            $<TARGET_RUNTIME_DLLS:GameBotCore> # Generator expression to get all runtime DLLs linked by GameBotCore
+            $<TARGET_FILE_DIR:GameBotCore>     # Generator expression for the output directory of GameBotCore
         COMMAND_EXPAND_LISTS # Expands the list of DLLs
-        COMMENT "Copying runtime DLLs to $<TARGET_FILE_DIR:ImageWriterAPI>"
+        COMMENT "Copying GameBotCore's dependency DLLs to $<TARGET_FILE_DIR:GameBotCore>"
     )
 endif()
 

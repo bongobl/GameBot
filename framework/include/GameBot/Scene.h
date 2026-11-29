@@ -1,7 +1,7 @@
 #pragma once
-#include <ImageWriter/API.h>
-#include <ImageWriter/Entity.h>
-#include <ImageWriter/CoreAndAPIShared.h>
+#include <GameBot/API.h>
+#include <GameBot/Entity.h>
+#include <GameBot/CoreAndAPIShared.h>
 #include <SFML/Graphics.hpp>
 #include <shared_mutex>
 #include <mutex>

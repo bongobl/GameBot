@@ -1,20 +1,20 @@
-#include <ImageWriter/API.h>
+#include <GameBot/API.h>
 #include <cstdlib>
 #include <iostream>
 #include <thread>
 #include <chrono>
 
-void runShapesLatticeTest(HImageWriterInstance instance)
+void runShapesLatticeTest(HGameBotInstance instance)
 {
 
 	TransformReply transformReply;
-	if (!ImageWriter_Scene_GetCameraTransform(instance, &transformReply))
+	if (!GameBot_Scene_GetCameraTransform(instance, &transformReply))
 	{
-		std::cerr << "ImageWriter error: " << transformReply.message << std::endl;
+		std::cerr << "GameBot framework error: " << transformReply.message << std::endl;
 	}
 	else 
 	{
-		std::cout << "ImageWriter success: " << transformReply.message << std::endl;
+		std::cout << "GameBot framework success: " << transformReply.message << std::endl;
 		std::cout << "scaleX = " << transformReply.transform.scale * transformReply.cameraWidthFromHeight << ", scaleY = " << transformReply.transform.scale << std::endl;
 	}
 	
@@ -32,7 +32,7 @@ void runShapesLatticeTest(HImageWriterInstance instance)
 	system("pause");
 	for (int i = 0; i < dimY; ++i) {
 		for (int j = 0; j < dimX; ++j) {
-			if (!ImageWriter_Scene_AddEntity(
+			if (!GameBot_Scene_AddEntity(
 				instance, 
 				&addEntityReply,
 				{
@@ -53,7 +53,7 @@ void runShapesLatticeTest(HImageWriterInstance instance)
 			)
 				
 			{
-				std::cerr << "ImageWriter: " << addEntityReply.message << std::endl;
+				std::cerr << "GameBot framework: " << addEntityReply.message << std::endl;
 			}
 		}
 	}
@@ -61,34 +61,34 @@ void runShapesLatticeTest(HImageWriterInstance instance)
 	PlainReply plainReply;
 	EntityDataReply entityDataReply = {};
 	system("pause");
-	if (ImageWriter_Scene_GetEntityData(instance, &entityDataReply, { .entityId = 26 }))
+	if (GameBot_Scene_GetEntityData(instance, &entityDataReply, { .entityId = 26 }))
 	{
 		Vec2 entity26Position = entityDataReply.entityData.transform.position;
 		std::cerr << "Found entity: pos = (" << entity26Position.x << ", " << entity26Position.y << ")" << std::endl;
 	}
 	else {
-		std::cerr << "ImageWriter: " << entityDataReply.message << std::endl;
+		std::cerr << "GameBot framework: " << entityDataReply.message << std::endl;
 	}
-	if (!ImageWriter_Scene_RemoveEntity(instance, &plainReply, 26))
+	if (!GameBot_Scene_RemoveEntity(instance, &plainReply, 26))
 	{
-		std::cerr << "ImageWriter: " << plainReply.message << std::endl;
+		std::cerr << "GameBot framework: " << plainReply.message << std::endl;
 	}
-	if (!ImageWriter_Scene_GetEntityData(instance, &entityDataReply, { .entityId = 26 }))
+	if (!GameBot_Scene_GetEntityData(instance, &entityDataReply, { .entityId = 26 }))
 	{
 		std::cerr << "Correct not-found entity: " << entityDataReply.message << std::endl;
 	}
 
 	system("pause");
-	if(!ImageWriter_Scene_RemoveAllEntities(instance, &plainReply))
+	if(!GameBot_Scene_RemoveAllEntities(instance, &plainReply))
 	{
-		std::cerr << "ImageWriter: " << plainReply.message << std::endl;
+		std::cerr << "GameBot framework: " << plainReply.message << std::endl;
 	}
 
 	// Rectangles
 	system("pause");
 	for (int i = 0; i < dimY; ++i) {
 		for (int j = 0; j < dimX; ++j) {
-			if (!ImageWriter_Scene_AddEntity(
+			if (!GameBot_Scene_AddEntity(
 				instance,
 				&addEntityReply,
 				{
@@ -109,14 +109,14 @@ void runShapesLatticeTest(HImageWriterInstance instance)
 			)
 
 			{
-				std::cerr << "ImageWriter: " << addEntityReply.message << std::endl;
+				std::cerr << "GameBot framework: " << addEntityReply.message << std::endl;
 			}
 		}
 	}
 
 	system("pause");
 
-	if (!ImageWriter_Scene_ModifyEntity(
+	if (!GameBot_Scene_ModifyEntity(
 		instance, 
 		&plainReply,
 		{
@@ -134,26 +134,26 @@ void runShapesLatticeTest(HImageWriterInstance instance)
 		})
 	)
 	{
-		std::cerr << "ImageWriter: " << plainReply.message << std::endl;
+		std::cerr << "GameBot framework: " << plainReply.message << std::endl;
 	}
 
 	system("pause");
-	if (!ImageWriter_Scene_RemoveEntity(instance, &plainReply, 57))
+	if (!GameBot_Scene_RemoveEntity(instance, &plainReply, 57))
 	{
-		std::cerr << "ImageWriter: " << plainReply.message << std::endl;
+		std::cerr << "GameBot framework: " << plainReply.message << std::endl;
 	}
 
 	system("pause");
-	if (!ImageWriter_Scene_RemoveAllEntities(instance, &plainReply))
+	if (!GameBot_Scene_RemoveAllEntities(instance, &plainReply))
 	{
-		std::cerr << "ImageWriter: " << plainReply.message << std::endl;
+		std::cerr << "GameBot framework: " << plainReply.message << std::endl;
 	}
 
 	// Triangles
 	system("pause");
 	for (int i = 0; i < dimY; ++i) {
 		for (int j = 0; j < dimX; ++j) {
-			if (!ImageWriter_Scene_AddEntity(
+			if (!GameBot_Scene_AddEntity(
 				instance,
 				&addEntityReply,
 				{
@@ -176,24 +176,24 @@ void runShapesLatticeTest(HImageWriterInstance instance)
 			)
 
 			{
-				std::cerr << "ImageWriter: " << addEntityReply.message << std::endl;
+				std::cerr << "GameBot framework: " << addEntityReply.message << std::endl;
 			}
 		}
 	}
 
 	system("pause");
-	if (!ImageWriter_Scene_RemoveAllEntities(instance, &plainReply))
+	if (!GameBot_Scene_RemoveAllEntities(instance, &plainReply))
 	{
-		std::cerr << "ImageWriter: " << plainReply.message << std::endl;
+		std::cerr << "GameBot framework: " << plainReply.message << std::endl;
 	}
 }
 
-void runEntityParentingTest(HImageWriterInstance instance)
+void runEntityParentingTest(HGameBotInstance instance)
 {
 	AddEntityReply addEntityReply;
 	PlainReply plainReply;
 
-	if (!ImageWriter_Scene_AddEntity(
+	if (!GameBot_Scene_AddEntity(
 		instance,
 		&addEntityReply,
 		{
@@ -215,12 +215,12 @@ void runEntityParentingTest(HImageWriterInstance instance)
 		)
 
 	{
-		std::cerr << "ImageWriter: " << addEntityReply.message << std::endl;
+		std::cerr << "GameBot framework: " << addEntityReply.message << std::endl;
 	}
 	uint64_t ellipseId = addEntityReply.entityId;
 
 	system("pause");
-	if (!ImageWriter_Scene_AddEntity(
+	if (!GameBot_Scene_AddEntity(
 		instance,
 		&addEntityReply,
 		{
@@ -243,12 +243,12 @@ void runEntityParentingTest(HImageWriterInstance instance)
 		)
 
 	{
-		std::cerr << "ImageWriter: " << addEntityReply.message << std::endl;
+		std::cerr << "GameBot framework: " << addEntityReply.message << std::endl;
 	}
 	uint64_t rectId = addEntityReply.entityId;
 
 	system("pause");
-	if (!ImageWriter_Scene_AddEntity(
+	if (!GameBot_Scene_AddEntity(
 		instance,
 		&addEntityReply,
 		{
@@ -272,13 +272,13 @@ void runEntityParentingTest(HImageWriterInstance instance)
 		)
 
 	{
-		std::cerr << "ImageWriter: " << addEntityReply.message << std::endl;
+		std::cerr << "GameBot framework: " << addEntityReply.message << std::endl;
 	}
 
 	uint64_t triangleId = addEntityReply.entityId;
 
 	system("pause");
-	if (!ImageWriter_Scene_ModifyEntity(
+	if (!GameBot_Scene_ModifyEntity(
 		instance,
 		&plainReply,
 		{
@@ -288,27 +288,27 @@ void runEntityParentingTest(HImageWriterInstance instance)
 		})
 		)
 	{
-		std::cerr << "ImageWriter: " << plainReply.message << std::endl;
+		std::cerr << "GameBot framework: " << plainReply.message << std::endl;
 	}
 }
 
 int main(void)
 {
-	HImageWriterInstance instance = {};
+	HGameBotInstance instance = {};
 
-	if (!ImageWriter_Instance_Intialize(&instance)) {
+	if (!GameBot_Instance_Intialize(&instance)) {
 		return EXIT_FAILURE;
 	}
 
 	// Create an isolated window with a handle value of 0
 	int windowHwnd = 0;
-	ImageWriter_Scene_Init(instance, windowHwnd, { .gridViewMode = GRID_VIEW_MODE_BACKGROUND });
-	std::thread imageWriterThread(runShapesLatticeTest, instance);
+	GameBot_Scene_Init(instance, windowHwnd, { .gridViewMode = GRID_VIEW_MODE_BACKGROUND, .showTransforms = false });
+	std::thread testThread(runShapesLatticeTest, instance);
 
 
 	auto prevTime = std::chrono::steady_clock::now();
 
-	while (ImageWriter_Scene_IsSelfManagedRenderWindowOpen(instance)) {
+	while (GameBot_Scene_IsSelfManagedRenderWindowOpen(instance)) {
 		auto currentTime = std::chrono::steady_clock::now();
 
 		std::chrono::duration<float> elapsed = currentTime - prevTime;
@@ -317,17 +317,17 @@ int main(void)
 
 		std::this_thread::sleep_for(std::chrono::milliseconds(8));
 
-		ImageWriter_Scene_UpdateFrame(instance, deltaTime);
+		GameBot_Scene_UpdateFrame(instance, deltaTime);
 
 		prevTime = currentTime;
 	}
 
-	ImageWriter_Scene_Dispose(instance);
+	GameBot_Scene_Dispose(instance);
 
-	if (imageWriterThread.joinable()) {
-		imageWriterThread.join();
+	if (testThread.joinable()) {
+		testThread.join();
 	}
-	ImageWriter_Instance_Dispose(&instance);
+	GameBot_Instance_Dispose(&instance);
 	
 	return EXIT_SUCCESS;
 }

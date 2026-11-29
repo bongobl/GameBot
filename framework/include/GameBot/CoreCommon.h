@@ -1,5 +1,5 @@
 #pragma once
-#include <ImageWriter/API.h>
+#include <GameBot/API.h>
 #include <SFML/Graphics.hpp>
 #include <shared_mutex>
 #include <mutex>

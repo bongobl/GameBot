@@ -30,71 +30,71 @@ class Framework(ctypes.Structure):
 
     def __init__(self):
         
-        self.runtimeLib = ctypes.CDLL("./ImageWriterAPI.dll")
+        self.runtimeLib = ctypes.CDLL("./GameBotAPI.dll")
 
-        self.runtimeLib.ImageWriter_Instance_Intialize.argtypes = [ctypes.POINTER(Framework)]
-        self.runtimeLib.ImageWriter_Instance_Intialize.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Instance_Intialize.argtypes = [ctypes.POINTER(Framework)]
+        self.runtimeLib.GameBot_Instance_Intialize.restype = ctypes.c_bool
 
-        self.runtimeLib.ImageWriter_Instance_Dispose.argtypes = [ctypes.POINTER(Framework)]
-        self.runtimeLib.ImageWriter_Instance_Dispose.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Instance_Dispose.argtypes = [ctypes.POINTER(Framework)]
+        self.runtimeLib.GameBot_Instance_Dispose.restype = ctypes.c_bool
 
-        self.runtimeLib.ImageWriter_Scene_Init.argtypes = [Framework, ctypes.c_int64, RenderConfig]
-        self.runtimeLib.ImageWriter_Scene_Init.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_Init.argtypes = [Framework, ctypes.c_int64, RenderConfig]
+        self.runtimeLib.GameBot_Scene_Init.restype = ctypes.c_bool
 
-        self.runtimeLib.ImageWriter_Scene_Dispose.argtypes = [Framework]
-        self.runtimeLib.ImageWriter_Scene_Dispose.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_Dispose.argtypes = [Framework]
+        self.runtimeLib.GameBot_Scene_Dispose.restype = ctypes.c_bool
 
-        self.runtimeLib.ImageWriter_Scene_UpdateFrame.argtypes = [Framework, ctypes.c_float]
-        self.runtimeLib.ImageWriter_Scene_UpdateFrame.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_UpdateFrame.argtypes = [Framework, ctypes.c_float]
+        self.runtimeLib.GameBot_Scene_UpdateFrame.restype = ctypes.c_bool
 
-        self.runtimeLib.ImageWriter_Scene_IsSelfManagedRenderWindowOpen.argtypes = [Framework]
-        self.runtimeLib.ImageWriter_Scene_IsSelfManagedRenderWindowOpen.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_IsSelfManagedRenderWindowOpen.argtypes = [Framework]
+        self.runtimeLib.GameBot_Scene_IsSelfManagedRenderWindowOpen.restype = ctypes.c_bool
 
-        self.runtimeLib.ImageWriter_Scene_UpdateRenderConfig.argtypes = [Framework, RenderConfig]
-        self.runtimeLib.ImageWriter_Scene_UpdateRenderConfig.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_UpdateRenderConfig.argtypes = [Framework, RenderConfig]
+        self.runtimeLib.GameBot_Scene_UpdateRenderConfig.restype = ctypes.c_bool
 
-        self.runtimeLib.ImageWriter_Scene_SetCameraTransform.argtypes = [Framework, ctypes.POINTER(PlainReply), Transform]
-        self.runtimeLib.ImageWriter_Scene_SetCameraTransform.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_UpdateScreenSpaceCameraControlRig.argtypes = [Framework, ScreenSpaceControls]
+        self.runtimeLib.GameBot_Scene_UpdateScreenSpaceCameraControlRig.restype = ctypes.c_bool
 
-        self.runtimeLib.ImageWriter_Scene_GetCameraTransform.argtypes = [Framework, ctypes.POINTER(TransformReply)]
-        self.runtimeLib.ImageWriter_Scene_GetCameraTransform.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_SetCameraTransform.argtypes = [Framework, ctypes.POINTER(PlainReply), Transform]
+        self.runtimeLib.GameBot_Scene_SetCameraTransform.restype = ctypes.c_bool
 
-        self.runtimeLib.ImageWriter_Scene_UpdateScreenSpaceCameraControlRig.argtypes = [Framework, ScreenSpaceControls]
-        self.runtimeLib.ImageWriter_Scene_UpdateScreenSpaceCameraControlRig.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_GetCameraTransform.argtypes = [Framework, ctypes.POINTER(TransformReply)]
+        self.runtimeLib.GameBot_Scene_GetCameraTransform.restype = ctypes.c_bool
 
-        self.runtimeLib.ImageWriter_Scene_AddEntity.argtypes = [Framework, ctypes.POINTER(AddEntityReply), EntityData]
-        self.runtimeLib.ImageWriter_Scene_AddEntity.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_AddEntity.argtypes = [Framework, ctypes.POINTER(AddEntityReply), EntityData]
+        self.runtimeLib.GameBot_Scene_AddEntity.restype = ctypes.c_bool
 
-        self.runtimeLib.ImageWriter_Scene_ModifyEntity.argtypes = [Framework, ctypes.POINTER(PlainReply), EntityData]
-        self.runtimeLib.ImageWriter_Scene_ModifyEntity.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_ModifyEntity.argtypes = [Framework, ctypes.POINTER(PlainReply), EntityData]
+        self.runtimeLib.GameBot_Scene_ModifyEntity.restype = ctypes.c_bool
 
-        self.runtimeLib.ImageWriter_Scene_GetEntityData.argtypes = [Framework, ctypes.POINTER(EntityDataReply), EntityQuerySpec]
-        self.runtimeLib.ImageWriter_Scene_GetEntityData.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_GetEntityData.argtypes = [Framework, ctypes.POINTER(EntityDataReply), EntityQuerySpec]
+        self.runtimeLib.GameBot_Scene_GetEntityData.restype = ctypes.c_bool
 
-        self.runtimeLib.ImageWriter_Scene_RemoveEntity.argtypes = [Framework, ctypes.POINTER(PlainReply), c_uint64]
-        self.runtimeLib.ImageWriter_Scene_RemoveEntity.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_RemoveEntity.argtypes = [Framework, ctypes.POINTER(PlainReply), c_uint64]
+        self.runtimeLib.GameBot_Scene_RemoveEntity.restype = ctypes.c_bool
 
-        self.runtimeLib.ImageWriter_Scene_RemoveAllEntities.argtypes = [Framework, ctypes.POINTER(PlainReply)]
-        self.runtimeLib.ImageWriter_Scene_RemoveAllEntities.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_RemoveAllEntities.argtypes = [Framework, ctypes.POINTER(PlainReply)]
+        self.runtimeLib.GameBot_Scene_RemoveAllEntities.restype = ctypes.c_bool
         
         # Snapshot
-        self.runtimeLib.ImageWriter_Scene_MakeSnapshot.argtypes = [Framework, ctypes.POINTER(PlainReply), ctypes.POINTER(Snapshot), c_uint8]
-        self.runtimeLib.ImageWriter_Scene_MakeSnapshot.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_MakeSnapshot.argtypes = [Framework, ctypes.POINTER(PlainReply), ctypes.POINTER(Snapshot), c_uint8]
+        self.runtimeLib.GameBot_Scene_MakeSnapshot.restype = ctypes.c_bool
 
-        self.runtimeLib.ImageWriter_Scene_DisposeSnapshot.argtypes = [ctypes.POINTER(Snapshot), ctypes.POINTER(PlainReply)]
-        self.runtimeLib.ImageWriter_Scene_DisposeSnapshot.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_DisposeSnapshot.argtypes = [ctypes.POINTER(Snapshot), ctypes.POINTER(PlainReply)]
+        self.runtimeLib.GameBot_Scene_DisposeSnapshot.restype = ctypes.c_bool
 
-        self.runtimeLib.ImageWriter_Snapshot_GetNumEntities.argtypes = [Snapshot, ctypes.POINTER(PlainReply), ctypes.POINTER(ctypes.c_uint64)]
-        self.runtimeLib.ImageWriter_Snapshot_GetNumEntities.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Snapshot_GetNumEntities.argtypes = [Snapshot, ctypes.POINTER(PlainReply), ctypes.POINTER(ctypes.c_uint64)]
+        self.runtimeLib.GameBot_Snapshot_GetNumEntities.restype = ctypes.c_bool
 
-        self.runtimeLib.ImageWriter_Snapshot_ReadData.argtypes = [Snapshot, ctypes.POINTER(PlainReply), ctypes.POINTER(Transform), 
+        self.runtimeLib.GameBot_Snapshot_ReadData.argtypes = [Snapshot, ctypes.POINTER(PlainReply), ctypes.POINTER(Transform), 
             ctypes.POINTER(ctypes.c_float), ctypes.POINTER(ctypes.c_uint64), ctypes.POINTER(EntityData)]
 
-        self.runtimeLib.ImageWriter_Snapshot_ReadData.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Snapshot_ReadData.restype = ctypes.c_bool
 
     def Init(self, windowHandle, fnIsWindowOpen):
-        if not self.runtimeLib.ImageWriter_Instance_Intialize(ctypes.byref(self)):
-            print("Image writer: Failed to create image writer instance")
+        if not self.runtimeLib.GameBot_Instance_Intialize(ctypes.byref(self)):
+            print("GameBot: Failed to create GameBot framework instance")
             exit(1)
 
         # set function to tell render loop when window is still open
@@ -102,7 +102,7 @@ class Framework(ctypes.Structure):
         # on its event handling to tell us window's open/closed state
         self.fnIsWindowOpen = fnIsWindowOpen
         if windowHandle == 0:
-            self.fnIsWindowOpen = lambda: self.runtimeLib.ImageWriter_Scene_IsSelfManagedRenderWindowOpen(self)
+            self.fnIsWindowOpen = lambda: self.runtimeLib.GameBot_Scene_IsSelfManagedRenderWindowOpen(self)
 
 
         # spawn render thread
@@ -115,12 +115,12 @@ class Framework(ctypes.Structure):
     def Dispose(self):
 
         self.renderThread.join()
-        self.runtimeLib.ImageWriter_Instance_Dispose(ctypes.byref(self))
+        self.runtimeLib.GameBot_Instance_Dispose(ctypes.byref(self))
         print("Disposing instance")
 
     def initAndRunScene(self, windowHandle):
 
-        self.runtimeLib.ImageWriter_Scene_Init(self, windowHandle, self.renderConfig)
+        self.runtimeLib.GameBot_Scene_Init(self, windowHandle, self.renderConfig)
 
         with self.sceneInitializedCondition:
             self.doesSceneExist = True
@@ -129,10 +129,10 @@ class Framework(ctypes.Structure):
         clock = pygame.time.Clock()
         while self.fnIsWindowOpen():
             deltaSeconds = clock.tick(120) / 1000.0
-            self.runtimeLib.ImageWriter_Scene_UpdateFrame(self, deltaSeconds)
+            self.runtimeLib.GameBot_Scene_UpdateFrame(self, deltaSeconds)
 
         print("Disposing scene")
-        self.runtimeLib.ImageWriter_Scene_Dispose(self)
+        self.runtimeLib.GameBot_Scene_Dispose(self)
         with self.sceneDisposedCondition:
             self.doesSceneExist = False
             self.sceneDisposedCondition.notify()
@@ -143,44 +143,44 @@ class Framework(ctypes.Structure):
              self.sceneDisposedCondition.wait_for(lambda: self.doesSceneExist is False)
 
     def UpdateRenderConfig(self):
-        return self.runtimeLib.ImageWriter_Scene_UpdateRenderConfig(self, self.renderConfig)
+        return self.runtimeLib.GameBot_Scene_UpdateRenderConfig(self, self.renderConfig)
 
     def SetCameraTransform(self, outReply, transform):
-        return self.runtimeLib.ImageWriter_Scene_SetCameraTransform(self, ctypes.byref(outReply), transform)
+        return self.runtimeLib.GameBot_Scene_SetCameraTransform(self, ctypes.byref(outReply), transform)
 
     def GetCameraTransform(self, outReply):
-        return self.runtimeLib.ImageWriter_Scene_GetCameraTransform(self, ctypes.byref(outReply))
+        return self.runtimeLib.GameBot_Scene_GetCameraTransform(self, ctypes.byref(outReply))
 
     def UpdateScreenSpaceCameraControlRig(self, controls):
-        return self.runtimeLib.ImageWriter_Scene_UpdateScreenSpaceCameraControlRig(self, controls)
+        return self.runtimeLib.GameBot_Scene_UpdateScreenSpaceCameraControlRig(self, controls)
 
     def AddEntity(self, outReply, params):
-        return self.runtimeLib.ImageWriter_Scene_AddEntity(self, ctypes.byref(outReply), params)
+        return self.runtimeLib.GameBot_Scene_AddEntity(self, ctypes.byref(outReply), params)
 
     def ModifyEntity(self, outReply, params):
-        return self.runtimeLib.ImageWriter_Scene_ModifyEntity(self, ctypes.byref(outReply), params)
+        return self.runtimeLib.GameBot_Scene_ModifyEntity(self, ctypes.byref(outReply), params)
 
     def GetEntityData(self, outReply, querySpec):
-        return self.runtimeLib.ImageWriter_Scene_GetEntityData(self, ctypes.byref(outReply), querySpec)
+        return self.runtimeLib.GameBot_Scene_GetEntityData(self, ctypes.byref(outReply), querySpec)
 
     def RemoveEntity(self, outReply, entityId):
-        return self.runtimeLib.ImageWriter_Scene_RemoveEntity(self, ctypes.byref(outReply), entityId)
+        return self.runtimeLib.GameBot_Scene_RemoveEntity(self, ctypes.byref(outReply), entityId)
 
     def RemoveAllEntities(self, outReply):
-        return self.runtimeLib.ImageWriter_Scene_RemoveAllEntities(self, ctypes.byref(outReply))
+        return self.runtimeLib.GameBot_Scene_RemoveAllEntities(self, ctypes.byref(outReply))
 
     # snapshot
     def MakeSnapshot(self, outReply, outSnapshot, transformSpaceIn):
-        return self.runtimeLib.ImageWriter_Scene_MakeSnapshot(self, ctypes.byref(outReply), ctypes.byref(outSnapshot), transformSpaceIn)
+        return self.runtimeLib.GameBot_Scene_MakeSnapshot(self, ctypes.byref(outReply), ctypes.byref(outSnapshot), transformSpaceIn)
 
     def DisposeSnapshot(self, outReply, outSnapshot):
-        return self.runtimeLib.ImageWriter_Scene_DisposeSnapshot(ctypes.byref(outSnapshot), ctypes.byref(outReply))
+        return self.runtimeLib.GameBot_Scene_DisposeSnapshot(ctypes.byref(outSnapshot), ctypes.byref(outReply))
 
     def GetNumEntitiesFromSnapshot(self, outReply, snapshot, outNumEntities):
-        return self.runtimeLib.ImageWriter_Snapshot_GetNumEntities(snapshot, ctypes.byref(outReply), ctypes.byref(outNumEntities))
+        return self.runtimeLib.GameBot_Snapshot_GetNumEntities(snapshot, ctypes.byref(outReply), ctypes.byref(outNumEntities))
 
     def GetSnapshotData(self, outReply, snapshot, outCameraTransform, outCameraWidthFromHeight, outNumEntities, outEntityData):
-        return self.runtimeLib.ImageWriter_Snapshot_ReadData(snapshot, ctypes.byref(outReply), ctypes.byref(outCameraTransform), ctypes.byref(outCameraWidthFromHeight), ctypes.byref(outNumEntities), outEntityData)
+        return self.runtimeLib.GameBot_Snapshot_ReadData(snapshot, ctypes.byref(outReply), ctypes.byref(outCameraTransform), ctypes.byref(outCameraWidthFromHeight), ctypes.byref(outNumEntities), outEntityData)
 
 class Snapshot(ctypes.Structure):
     _fields_ = [

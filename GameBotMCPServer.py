@@ -1,4 +1,4 @@
-"""ImageWriter MCP server.
+"""GameBot MCP server.
 
 A stdio-based Model Context Protocol server. The Claude host app spawns this
 process on startup and communicates with it over stdin/stdout, so nothing here
@@ -7,7 +7,7 @@ should print to stdout directly (that stream is the protocol channel). Use the
 """
 
 import socket
-import pythonPackage as iw
+import pythonPackage as gb
 
 import logging
 import ctypes
@@ -19,26 +19,26 @@ from fastmcp.exceptions import ToolError
 
 # Logs go to stderr; stdout is reserved for the MCP protocol.
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger("imagewriter")
+logger = logging.getLogger("gamebot")
 
 
 mcp = FastMCP(
-    "ImageWriter",
+    "GameBot",
     instructions=(
-        "This server connects to an image writer application and tells it to draw whatever the user wishes. "
+        "This server connects to an active GameBot app instnace and tells it to draw whatever the user wishes. "
         "With every shape you draw, you specify a Transform describing its position, orientation and scale "
         "in the 2D world, in addition you can also query the camera Transform to see what the user is currently looking at"
     ),
 )
 
-def connectToImageWriterApp() -> bool:
+def connectToGameBotApp() -> bool:
 
     global connToServer
     
     try:
         connToServer = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        connToServer.connect((iw.HOST_IP, iw.PORT))
-        logger.info(f"Establised connection to image writer app!")
+        connToServer.connect((gb.HOST_IP, gb.PORT))
+        logger.info(f"Connecting to GameBot app")
     except (TimeoutError, ConnectionRefusedError) as e:
         logger.info(f"Connection attempt failed: {e}\nTrying again...")
         connToServer.close()
@@ -46,10 +46,10 @@ def connectToImageWriterApp() -> bool:
     
     return True
 
-def disconnectFromImageWriter():
+def disconnectFromGameBotApp():
 
-    commIn = iw.Command.Disconnecting
-    commandBuffer = bytes(commIn.value.to_bytes(iw.COMMAND_SIZE))
+    commIn = gb.Command.Disconnecting
+    commandBuffer = bytes(commIn.value.to_bytes(gb.COMMAND_SIZE))
 
     try:
         connToServer.sendall(commandBuffer)
@@ -60,7 +60,7 @@ def disconnectFromImageWriter():
 
 # TODO: rename since this is now generalized to only optionally send commands (can merely act as a receiver)
 def communicateWithApp(
-    command: iw.Command, 
+    command: gb.Command, 
     params, 
     ReplyType: type, 
     connectAtStart = True, 
@@ -70,40 +70,40 @@ def communicateWithApp(
 
     # connect to app
     if connectAtStart:
-        if not connectToImageWriterApp():
-            raise ToolError("communicateWithApp(): Failed to connect to ImageWriter app")
+        if not connectToGameBotApp():
+            raise ToolError("communicateWithApp(): Failed to connect to GameBot app")
 
     # send data (command and optionally params) to app
     if command is not None:
         # send command
-        commandBuffer = bytes(command.value.to_bytes(iw.COMMAND_SIZE))
-        sendStatus, sendResultMessage = iw.sendMessage(buffer = commandBuffer, connection = connToServer)
+        commandBuffer = bytes(command.value.to_bytes(gb.COMMAND_SIZE))
+        sendStatus, sendResultMessage = gb.sendMessage(buffer = commandBuffer, connection = connToServer)
         if not sendStatus:
             logger.error(f"Error sending command buffer to server: {sendResultMessage}\n\n")
-            disconnectFromImageWriter()
-            raise ToolError(f"communicateWithApp(): Failed to send command buffer to ImageWriter app: {sendResultMessage}")
+            disconnectFromGameBotApp()
+            raise ToolError(f"communicateWithApp(): Failed to send command buffer to GameBot app: {sendResultMessage}")
 
     # send params if required
     if params is not None:
         paramsBuffer = bytes(params)
-        sendStatus, sendResultMessage = iw.sendMessage(buffer = paramsBuffer, connection = connToServer)
+        sendStatus, sendResultMessage = gb.sendMessage(buffer = paramsBuffer, connection = connToServer)
 
         if not sendStatus:
             logger.error(f"Error sending params buffer to server: {sendResultMessage}\n\n")
-            disconnectFromImageWriter()
-            raise ToolError(f"communicateWithApp(): Failed to send params buffer to ImageWriter app: {sendResultMessage}")
+            disconnectFromGameBotApp()
+            raise ToolError(f"communicateWithApp(): Failed to send params buffer to GameBot app: {sendResultMessage}")
 
     # receive reply
     if ReplyType is not None:
         replyBuffer = bytearray()
     
         # wait here and receive message from client
-        success, errorMessage = iw.receiveMessage(buffer = replyBuffer, connection = connToServer, size = ctypes.sizeof(ReplyType))
+        success, errorMessage = gb.receiveMessage(buffer = replyBuffer, connection = connToServer, size = ctypes.sizeof(ReplyType))
         if not success:
             # log error message and return to connecting state
             logger.error(errorMessage)
-            disconnectFromImageWriter()
-            raise ToolError("communicateWithApp(): Failed to receive reply from ImageWriter app")
+            disconnectFromGameBotApp()
+            raise ToolError("communicateWithApp(): Failed to receive reply from GameBot app")
     
         # deserialize client message and log
         reply = ReplyType.from_buffer_copy(replyBuffer)
@@ -111,67 +111,67 @@ def communicateWithApp(
 
     # disconnect from app
     if disconnectAtEnd:
-        disconnectFromImageWriter()
+        disconnectFromGameBotApp()
 
     return reply
 
 @mcp.tool()
 def setCameraTransform(
-    transform: Annotated[iw.TransformMCPPayload, Field(description = f"specifies the new transform of the camera.")],
-) -> iw.PlainReplyMCPPayload:
+    transform: Annotated[gb.TransformMCPPayload, Field(description = f"specifies the new transform of the camera.")],
+) -> gb.PlainReplyMCPPayload:
     """sets the transform of the camera, note the scale determines the camera view rectangle's half Y extent
     where the halfX extent is then internally determined by the screen aspect ratio
     """
 
-    transformRaw = iw.Transform()
+    transformRaw = gb.Transform()
     transformRaw.fromMCPPayload(transform)
 
     logger.info(f"To server: {transformRaw}")
 
-    return communicateWithApp(iw.Command.SetCameraTransform, transformRaw, iw.PlainReply).toMCPPayload()
+    return communicateWithApp(gb.Command.SetCameraTransform, transformRaw, gb.PlainReply).toMCPPayload()
 
 @mcp.tool()
-def getCameraTransform() -> iw.CameraTransformReplyMCPPayload:
+def getCameraTransform() -> gb.CameraTransformReplyMCPPayload:
     """
     returns the rectangle representing the camera's world transform. Note that the "scale" parameter denotes the
     half Y extent of the camera in world units where the half X extent can be obtained from multiplying that by the 
     returned widthFromHeight value
     """
 
-    return communicateWithApp(iw.Command.GetCameraTransform, None, iw.TransformReply).toCameraMCPPayload()
+    return communicateWithApp(gb.Command.GetCameraTransform, None, gb.TransformReply).toCameraMCPPayload()
 
 @mcp.tool()
 def addEntity3(
-    transform: Annotated[iw.TransformModelForEntityAdding, Field(description = f"the transform of this new entity")],
-    color: Annotated[iw.ColorMCPPayload, Field(description = f"specifies the color to draw this shape")],
-    zOrder: Annotated[int, Field(description = f"the Z order, {iw.Z_ORDER_DOC}")],
-    shape: Annotated[iw.ShapeDataUnionMCPPayload, Field(description = iw.SHAPE_DATA_UNION_DOC)],
+    transform: Annotated[gb.TransformModelForEntityAdding, Field(description = f"the transform of this new entity")],
+    color: Annotated[gb.ColorMCPPayload, Field(description = f"specifies the color to draw this shape")],
+    zOrder: Annotated[int, Field(description = f"the Z order, {gb.Z_ORDER_DOC}")],
+    shape: Annotated[gb.ShapeDataUnionMCPPayload, Field(description = gb.SHAPE_DATA_UNION_DOC)],
     parentEntityId: Annotated[int, Field(description = f"the id of the entity that will be this new one's parent in the scene graph entity hierarchy, set it to 0 to put it directly under the world")],
 ):
 
     """
     Places a new entity within the world
     """
-    entityParams = iw.EntityData()
+    entityParams = gb.EntityData()
     entityParams.fromAddEntityMCPPayload(transform, color, zOrder, shape, parentEntityId)
     
-    return communicateWithApp(iw.Command.AddEntity, entityParams, iw.AddEntityReply).toMCPPayload()
+    return communicateWithApp(gb.Command.AddEntity, entityParams, gb.AddEntityReply).toMCPPayload()
 
 @mcp.tool()
 def modifyEntity3(
     entityId: Annotated[int, Field(description = "The id of the entity to modify")],
-    shapeType: Annotated[iw.EntityTypeMCPPayload, Field(description = "an optional new shape to set for the entity")] = None,
-    position: Annotated[iw.ModifyPositionModel, Field(description = "an optional new position of the transform to set for the entity")] = None,
-    orientation: Annotated[iw.ModifyOrientationModel, Field(description = "an optional new orientation of the transform to set for the entity")] = None,
-    scale: Annotated[iw.ModifyScaleModel, Field(description = "an optional new scale of the transform to set for the entity")] = None,
-    transformSpace: Annotated[iw.TransformSpaceModelForModifying, Field(description = iw.MODIFY_TRANSFORM_DESC)] = None, 
-    color: Annotated[iw.ColorMCPPayload, Field(description = "an optional new color to set for the entity")] = None,
-    zOrder: Annotated[int, Field(description = f"an optional new zOrder to set for the entity, {iw.Z_ORDER_DOC}")] = None,
-    halfExtents: Annotated[iw.Vec2MCPPayload, Field(description = "optional new half extents to set for an ellipse/rectangle entity")] = None,
-    trianglePoint1: Annotated[iw.Vec2MCPPayload, Field(description = "optional new 'point1' to set for a triangle entity")] = None,
-    trianglePoint2: Annotated[iw.Vec2MCPPayload, Field(description = "optional new 'point2' to set for a triangle entity")] = None,
-    trianglePoint3: Annotated[iw.Vec2MCPPayload, Field(description = "optional new 'point3' to set for a triangle entity")] = None,
-    newParent: Annotated[iw.ReparentModel, Field(description = "an optional new parent of this entity")] = None,
+    shapeType: Annotated[gb.EntityTypeMCPPayload, Field(description = "an optional new shape to set for the entity")] = None,
+    position: Annotated[gb.ModifyPositionModel, Field(description = "an optional new position of the transform to set for the entity")] = None,
+    orientation: Annotated[gb.ModifyOrientationModel, Field(description = "an optional new orientation of the transform to set for the entity")] = None,
+    scale: Annotated[gb.ModifyScaleModel, Field(description = "an optional new scale of the transform to set for the entity")] = None,
+    transformSpace: Annotated[gb.TransformSpaceModelForModifying, Field(description = gb.MODIFY_TRANSFORM_DESC)] = None, 
+    color: Annotated[gb.ColorMCPPayload, Field(description = "an optional new color to set for the entity")] = None,
+    zOrder: Annotated[int, Field(description = f"an optional new zOrder to set for the entity, {gb.Z_ORDER_DOC}")] = None,
+    halfExtents: Annotated[gb.Vec2MCPPayload, Field(description = "optional new half extents to set for an ellipse/rectangle entity")] = None,
+    trianglePoint1: Annotated[gb.Vec2MCPPayload, Field(description = "optional new 'point1' to set for a triangle entity")] = None,
+    trianglePoint2: Annotated[gb.Vec2MCPPayload, Field(description = "optional new 'point2' to set for a triangle entity")] = None,
+    trianglePoint3: Annotated[gb.Vec2MCPPayload, Field(description = "optional new 'point3' to set for a triangle entity")] = None,
+    newParent: Annotated[gb.ReparentModel, Field(description = "an optional new parent of this entity")] = None,
 ):
     """
     Use this function to modify various properties of existing entities given its id. All fields apart from 'entityId' are optional
@@ -180,7 +180,7 @@ def modifyEntity3(
     with fresh parameters, use the 'shapeType' parameter, you must then provide its shape specific parameters.
     """
 
-    entityParams = iw.EntityData()
+    entityParams = gb.EntityData()
     reply = entityParams.fromModifyEntityMCPPayload(
         entityId, shapeType, position, orientation, scale, transformSpace, color, zOrder, 
         halfExtents, trianglePoint1, trianglePoint2, trianglePoint3, 
@@ -189,25 +189,25 @@ def modifyEntity3(
     if not reply.success:
         return reply
 
-    return communicateWithApp(iw.Command.ModifyEntity, entityParams, iw.PlainReply).toMCPPayload()
+    return communicateWithApp(gb.Command.ModifyEntity, entityParams, gb.PlainReply).toMCPPayload()
 
 @mcp.tool()
 def getEntityData0(
     entityId: Annotated[int, Field(description = "The id of the entity to get info on")],
-    transformSpace: Annotated[iw.TransformSpaceModel, Field(description = "choose 'local' to obtain the transform in local space, and 'world' to obtain it in world space'")]
+    transformSpace: Annotated[gb.TransformSpaceModel, Field(description = "choose 'local' to obtain the transform in local space, and 'world' to obtain it in world space'")]
 ):
     """
     Returns data on an entity given its id
     """
 
-    querySpec = iw.EntityQuerySpec()
+    querySpec = gb.EntityQuerySpec()
     querySpec.fromMCPArgs(entityId, transformSpace)
 
-    return communicateWithApp(iw.Command.GetEntityData, querySpec, iw.EntityDataReply).toMCPPayload()
+    return communicateWithApp(gb.Command.GetEntityData, querySpec, gb.EntityDataReply).toMCPPayload()
 
 @mcp.tool()
 def queryScene0(
-    transformSpace: Annotated[iw.TransformSpaceModel, Field(description = "choose 'local' to obtain all the entity transforms in local space, and 'world' to obtain them in world space'")]
+    transformSpace: Annotated[gb.TransformSpaceModel, Field(description = "choose 'local' to obtain all the entity transforms in local space, and 'world' to obtain them in world space'")]
 ):
     
     """
@@ -215,21 +215,21 @@ def queryScene0(
     """
 
     # tell app to make a snapshot of the scene, it will immediately return to us the number of entities
-    transformSpaceRaw = ctypes.c_uint8(iw.TransformSpace.LOCAL if (transformSpace == "local") else iw.TransformSpace.WORLD)
-    fetchNumEntitiesReply = communicateWithApp(iw.Command.GetSceneSnapshot, transformSpaceRaw, iw.NumEntitiesReply, disconnectAtEnd = False)
+    transformSpaceRaw = ctypes.c_uint8(gb.TransformSpace.LOCAL if (transformSpace == "local") else gb.TransformSpace.WORLD)
+    fetchNumEntitiesReply = communicateWithApp(gb.Command.GetSceneSnapshot, transformSpaceRaw, gb.NumEntitiesReply, disconnectAtEnd = False)
 
     if not fetchNumEntitiesReply.success:
-        disconnectFromImageWriter() # prev call to communicateWithApp did not disconnect so we must call it manually here
-        return iw.PlainReplyMCPPayload(success = False, message = fetchNumEntitiesReply.message.decode('utf-8'))
+        disconnectFromGameBotApp() # prev call to communicateWithApp did not disconnect so we must call it manually here
+        return gb.PlainReplyMCPPayload(success = False, message = fetchNumEntitiesReply.message.decode('utf-8'))
 
     # use numEntities to define snapshot payload that it will send us next
     class SceneSnapshotReply(ctypes.Structure):
         _fields_ = [
             ("success", ctypes.c_bool),
-            ("message", ctypes.c_char * iw.MAX_REPLY_MESSAGE_LENGTH),
-            ("cameraTransform", iw.Transform),
+            ("message", ctypes.c_char * gb.MAX_REPLY_MESSAGE_LENGTH),
+            ("cameraTransform", gb.Transform),
             ("cameraWidthFromHeight", ctypes.c_float), # only used when getting camera transform
-            ("entitiesData", iw.EntityData * fetchNumEntitiesReply.numEntities),
+            ("entitiesData", gb.EntityData * fetchNumEntitiesReply.numEntities),
         ]
 
         def __str__(self):
@@ -239,12 +239,12 @@ def queryScene0(
     sceneSnapshotReply = communicateWithApp(None, None, SceneSnapshotReply, connectAtStart = False)
     
     if not sceneSnapshotReply.success:
-        return iw.PlainReplyMCPPayload(success = False, message = sceneSnapshotReply.message.decode('utf-8'))
+        return gb.PlainReplyMCPPayload(success = False, message = sceneSnapshotReply.message.decode('utf-8'))
 
     # produce json representation of entity array
     parsedEntities = []
     for entityRaw in sceneSnapshotReply.entitiesData:
-        if entityRaw.entityType == iw.EntityType.NULL:
+        if entityRaw.entityType == gb.EntityType.NULL:
             entityModel = {
                 "entityId": entityRaw.entityId, 
                 "shape": "null",
@@ -254,7 +254,7 @@ def queryScene0(
                 "parentEntityId": entityRaw.parentEntityId,
             }
             parsedEntities.append(entityModel)
-        elif entityRaw.entityType == iw.EntityType.ELLIPSE:
+        elif entityRaw.entityType == gb.EntityType.ELLIPSE:
             entityModel = {
                 "entityId": entityRaw.entityId, 
                 "shape": "ellipse",
@@ -265,7 +265,7 @@ def queryScene0(
                 "halfExtents": {"x": entityRaw.ellipse.halfExtents.x, "y": entityRaw.ellipse.halfExtents.y},
             }
             parsedEntities.append(entityModel)
-        elif entityRaw.entityType == iw.EntityType.RECTANGLE:
+        elif entityRaw.entityType == gb.EntityType.RECTANGLE:
             entityModel = {
                 "entityId": entityRaw.entityId, 
                 "shape": "rectangle",
@@ -276,7 +276,7 @@ def queryScene0(
                 "halfExtents": {"x": entityRaw.rectangle.halfExtents.x, "y": entityRaw.rectangle.halfExtents.y},
             }
             parsedEntities.append(entityModel)
-        elif entityRaw.entityType == iw.EntityType.TRIANGLE:
+        elif entityRaw.entityType == gb.EntityType.TRIANGLE:
             entityModel = {
                 "entityId": entityRaw.entityId, 
                 "shape": "triangle",
@@ -293,7 +293,7 @@ def queryScene0(
             raise ToolError(f"queryScene(): Received an unknown entity type value {entityRaw.entityType} ")
 
     # construct final json model for harness
-    snapshotModel = iw.SceneDataReplyModel(
+    snapshotModel = gb.SceneDataReplyModel(
         success = True, 
         message = "Scene queried successfully", 
         cameraTransform = sceneSnapshotReply.cameraTransform.toMCPPayload(),
@@ -307,19 +307,19 @@ def queryScene0(
 @mcp.tool()
 def removeEntity(
     entityId: Annotated[int, Field(description = "The id of the entity to remove")],
-) -> iw.PlainReplyMCPPayload:
+) -> gb.PlainReplyMCPPayload:
     """
     Allows entity removal given its id
     """
 
     entityIdRaw = ctypes.c_uint64(entityId)
-    return communicateWithApp(iw.Command.RemoveEntity, entityIdRaw, iw.PlainReply).toMCPPayload()
+    return communicateWithApp(gb.Command.RemoveEntity, entityIdRaw, gb.PlainReply).toMCPPayload()
 
 @mcp.tool()
-def removeAllEntities() -> iw.PlainReplyMCPPayload:
+def removeAllEntities() -> gb.PlainReplyMCPPayload:
     """clears the world of all spawned entities"""
 
-    return communicateWithApp(iw.Command.RemoveAllEntities, None, iw.PlainReply).toMCPPayload()
+    return communicateWithApp(gb.Command.RemoveAllEntities, None, gb.PlainReply).toMCPPayload()
 
 if __name__ == "__main__":
 
