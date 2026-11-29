@@ -1,6 +1,6 @@
-#include <ImageWriter/Entity.h>
-#include <ImageWriter/Scene.h>
-#include <ImageWriter/CoreCommon.h>
+#include <GameBot/Entity.h>
+#include <GameBot/Scene.h>
+#include <GameBot/CoreCommon.h>
 #include <iostream>
 #include <cstring>
 

@@ -1,5 +1,5 @@
-#include <ImageWriter/Scene.h>
-#include <ImageWriter/CoreCommon.h>
+#include <GameBot/Scene.h>
+#include <GameBot/CoreCommon.h>
 #include <windows.h>
 #include <iostream>
 

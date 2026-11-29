@@ -1,7 +1,7 @@
 #pragma once
-#include <ImageWriter/API.h>
-#include <ImageWriter/CoreAndAPIShared.h>
-#include <ImageWriter/CoreCommon.h>
+#include <GameBot/API.h>
+#include <GameBot/CoreAndAPIShared.h>
+#include <GameBot/CoreCommon.h>
 #include <cstdint>
 
 // instance

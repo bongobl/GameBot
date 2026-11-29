@@ -1,7 +1,7 @@
 #pragma once
 #include <stdio.h>
 #include <cstdint>
-#include <ImageWriter/Common.h>
+#include <GameBot/Common.h>
 
 struct Framework
 {

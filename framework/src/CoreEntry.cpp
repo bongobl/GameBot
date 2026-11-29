@@ -1,6 +1,6 @@
 #include <iostream>
-#include <ImageWriter/CoreEntry.h>
-#include <ImageWriter/Scene.h>
+#include <GameBot/CoreEntry.h>
+#include <GameBot/Scene.h>
 #include <algorithm>
 
 extern "C" __declspec(dllexport) bool instance_initialize(InstanceData* pInstanceData)

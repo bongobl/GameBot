@@ -1,7 +1,7 @@
 #pragma once
 #include <windows.h>
 #include <cstdint>
-#include <ImageWriter/API.h>
+#include <GameBot/API.h>
 
 // Included by API.cpp, No constructs allowed here
 

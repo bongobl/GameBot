@@ -1,6 +1,6 @@
 #pragma once
-#include <ImageWriter/API.h>
-#include <ImageWriter/Common.h>
+#include <GameBot/API.h>
+#include <GameBot/Common.h>
 #include <SFML/Graphics.hpp>
 #include <list>
 #include <map>

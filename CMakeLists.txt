@@ -36,12 +36,12 @@ set(ALL_INCLUDE_DIRS
 set(FRAMEWORK_SRC_DIR "${FRAMEWORK_DIR}/src")
 
 set(CORE_HEADER_FILES
-	"${FRAMEWORK_INCLUDE_DIR}/ImageWriter/CoreEntry.h"
-    "${FRAMEWORK_INCLUDE_DIR}/ImageWriter/CoreCommon.h"
-    "${FRAMEWORK_INCLUDE_DIR}/ImageWriter/Common.h"
-    "${FRAMEWORK_INCLUDE_DIR}/ImageWriter/CoreAndAPIShared.h"
-    "${FRAMEWORK_INCLUDE_DIR}/ImageWriter/Entity.h"
-    "${FRAMEWORK_INCLUDE_DIR}/ImageWriter/Scene.h"
+	"${FRAMEWORK_INCLUDE_DIR}/GameBot/CoreEntry.h"
+    "${FRAMEWORK_INCLUDE_DIR}/GameBot/CoreCommon.h"
+    "${FRAMEWORK_INCLUDE_DIR}/GameBot/Common.h"
+    "${FRAMEWORK_INCLUDE_DIR}/GameBot/CoreAndAPIShared.h"
+    "${FRAMEWORK_INCLUDE_DIR}/GameBot/Entity.h"
+    "${FRAMEWORK_INCLUDE_DIR}/GameBot/Scene.h"
 )
 
 set(CORE_SRC_FILES
@@ -63,9 +63,9 @@ target_link_libraries(GameBotCore sfml-graphics)
 project(GameBotAPI)
 
 set(API_HEADER_FILES
-    "${FRAMEWORK_INCLUDE_DIR}/ImageWriter/Common.h"
-	"${FRAMEWORK_INCLUDE_DIR}/ImageWriter/API.h"
-    "${FRAMEWORK_INCLUDE_DIR}/ImageWriter/CoreAndAPIShared.h"
+    "${FRAMEWORK_INCLUDE_DIR}/GameBot/Common.h"
+	"${FRAMEWORK_INCLUDE_DIR}/GameBot/API.h"
+    "${FRAMEWORK_INCLUDE_DIR}/GameBot/CoreAndAPIShared.h"
 )
 
 set(API_SRC_FILES

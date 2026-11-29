@@ -1,4 +1,4 @@
-#include <ImageWriter/API.h>
+#include <GameBot/API.h>
 #include <cstdlib>
 #include <iostream>
 #include <thread>
