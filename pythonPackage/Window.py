@@ -2,6 +2,7 @@ import pygame, threading, time, tkinter as tk
 from ctypes import *
 from enum import IntEnum
 from .Framework import *
+
 class Window(tk.Tk):
 
     def __init__(self, name, windowSize):
@@ -28,8 +29,14 @@ class Window(tk.Tk):
         
         self.canvas.bind("<MouseWheel>", self.onMouseScroll)
 
+        # register keyboard events
+        self.bind("<Key>", self.onKeyPress)
+        self.bind("<KeyRelease>", self.onKeyRelease)
+
         self.bottomFrame = tk.Frame(self, width=150)
         self.bottomFrame.pack(pady=20)
+
+        self.pressedKeys = {}
 
         # Show transforms button
         self.showTransformsButton = tk.Button(
@@ -96,6 +103,21 @@ class Window(tk.Tk):
                     scale = 13
                 )
         )
+    
+    def onKeyPress(self, event):
+        
+        # map lookup returns false if value is indeed false or if key is not found which are
+        # the exact two cases in which we want to fall through and register the press
+        if self.pressedKeys.get(event.keysym, False):
+            return
+
+        self.framework.RegisterKeyboardEvent(event.keysym.encode('utf-8'), True)
+
+        self.pressedKeys[event.keysym] = True
+
+    def onKeyRelease(self, event):
+        self.pressedKeys[event.keysym]= False
+        self.framework.RegisterKeyboardEvent(event.keysym.encode('utf-8'), False)
 
     def onMouseButtonReleased(self, event):
         self.mouseButtons[event.num] = False
@@ -127,10 +149,13 @@ class Window(tk.Tk):
                 zoom = self.mouseScrollDelta
             )
         )
-        self.after(9, self.onFrameUpdate)
+        
 
         # reset for next frame  so we don't double use it
         self.mouseScrollDelta = 0
+
+        #print("------------ Frame deliminer -----------")
+        self.after(0, self.onFrameUpdate)
 
     def onClickedShowTransformsButton(self):
         self.framework.renderConfig.showTransforms = not self.framework.renderConfig.showTransforms
