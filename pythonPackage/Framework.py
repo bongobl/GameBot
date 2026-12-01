@@ -38,6 +38,7 @@ class Framework(ctypes.Structure):
         self.runtimeLib.GameBot_Instance_Dispose.argtypes = [ctypes.POINTER(Framework)]
         self.runtimeLib.GameBot_Instance_Dispose.restype = ctypes.c_bool
 
+        # Scene lifecycle
         self.runtimeLib.GameBot_Scene_Init.argtypes = [Framework, ctypes.c_int64, RenderConfig]
         self.runtimeLib.GameBot_Scene_Init.restype = ctypes.c_bool
 
@@ -56,6 +57,10 @@ class Framework(ctypes.Structure):
         self.runtimeLib.GameBot_Scene_UpdateScreenSpaceCameraControlRig.argtypes = [Framework, ScreenSpaceControls]
         self.runtimeLib.GameBot_Scene_UpdateScreenSpaceCameraControlRig.restype = ctypes.c_bool
 
+        self.runtimeLib.GameBot_Scene_RegisterKeyboardEvent.argtypes = [Framework, ctypes.c_char_p, ctypes.c_bool]
+        self.runtimeLib.GameBot_Scene_RegisterKeyboardEvent.restype = ctypes.c_bool
+
+        # Scene API
         self.runtimeLib.GameBot_Scene_SetCameraTransform.argtypes = [Framework, ctypes.POINTER(PlainReply), Transform]
         self.runtimeLib.GameBot_Scene_SetCameraTransform.restype = ctypes.c_bool
 
@@ -106,7 +111,7 @@ class Framework(ctypes.Structure):
 
 
         # spawn render thread
-        self.renderThread = threading.Thread(target = self.initAndRunScene, args=(windowHandle, ))
+        self.renderThread = threading.Thread(target = self.InitAndRunScene, args=(windowHandle, ))
         self.renderThread.start()
 
         with self.sceneInitializedCondition:
@@ -118,7 +123,7 @@ class Framework(ctypes.Structure):
         self.runtimeLib.GameBot_Instance_Dispose(ctypes.byref(self))
         print("Disposing instance")
 
-    def initAndRunScene(self, windowHandle):
+    def InitAndRunScene(self, windowHandle):
 
         self.runtimeLib.GameBot_Scene_Init(self, windowHandle, self.renderConfig)
 
@@ -145,14 +150,17 @@ class Framework(ctypes.Structure):
     def UpdateRenderConfig(self):
         return self.runtimeLib.GameBot_Scene_UpdateRenderConfig(self, self.renderConfig)
 
+    def UpdateScreenSpaceCameraControlRig(self, controls):
+        return self.runtimeLib.GameBot_Scene_UpdateScreenSpaceCameraControlRig(self, controls)
+
+    def RegisterKeyboardEvent(self, keysym, isPressed):
+        return self.runtimeLib.GameBot_Scene_RegisterKeyboardEvent(self, keysym, isPressed)
+
     def SetCameraTransform(self, outReply, transform):
         return self.runtimeLib.GameBot_Scene_SetCameraTransform(self, ctypes.byref(outReply), transform)
 
     def GetCameraTransform(self, outReply):
         return self.runtimeLib.GameBot_Scene_GetCameraTransform(self, ctypes.byref(outReply))
-
-    def UpdateScreenSpaceCameraControlRig(self, controls):
-        return self.runtimeLib.GameBot_Scene_UpdateScreenSpaceCameraControlRig(self, controls)
 
     def AddEntity(self, outReply, params):
         return self.runtimeLib.GameBot_Scene_AddEntity(self, ctypes.byref(outReply), params)

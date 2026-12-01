@@ -5,6 +5,8 @@
 #include <SFML/Graphics.hpp>
 #include <shared_mutex>
 #include <mutex>
+#include <queue>
+#include <iostream>
 
 class Camera {
 public:
@@ -70,6 +72,37 @@ public:
 	void draw(sf::RenderWindow& window, const Camera& camera);
 };
 
+struct Action {
+
+	std::string m_SampleBehaviorProse;
+
+	Action(std::string sampleBehaviorProse) : m_SampleBehaviorProse(sampleBehaviorProse) {
+
+	}
+	virtual void execute() {
+
+		// TODO: will likely need a mutex here
+		std::cout << "Executing action " << m_SampleBehaviorProse << std::endl;
+	}
+};
+struct Event {
+	using KeyT = std::string;
+	KeyT m_KeyStr;
+
+	// Add union of various specific event metadata structs here if needed (key presses don't need them)
+};
+
+struct EventTracker {
+	
+	// Queue of frame events
+	mutable std::mutex m_FrameEventsMutex;
+	std::queue<Event> m_FrameEvents;
+
+	// Map of events to actions
+	mutable std::shared_mutex m_ActionsFromEventMutex;
+	using ActionArrayT = std::vector<Action*>;
+	std::unordered_map<Event::KeyT, ActionArrayT> m_ActionsFromEvent;
+};
 class Scene {
 
 	RenderConfig m_RenderConfig;
@@ -88,6 +121,8 @@ class Scene {
 
 	Camera m_Camera;
 
+	EventTracker m_EventTracker;
+
 public:
 
 	Scene(int64_t windowHandle, RenderConfig renderConfig);
@@ -104,4 +139,8 @@ public:
 	Camera* getCamera();
 
 	void makeSnapshot(SnapshotData* pSnapshotData, PlainReply* pReply, uint8_t transformSpace);
+
+	void registerKeyboardEvent(char* keysym, bool isPressed);
+private:
+	void processFrameEvents();
 };

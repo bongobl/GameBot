@@ -39,6 +39,8 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_UpdateFrame(HGameBotInstance
 extern "C" __declspec(dllexport) bool GameBot_Scene_IsSelfManagedRenderWindowOpen(HGameBotInstance instance);
 extern "C" __declspec(dllexport) bool GameBot_Scene_UpdateRenderConfig(HGameBotInstance instance, RenderConfig renderConfig);
 extern "C" __declspec(dllexport) bool GameBot_Scene_UpdateScreenSpaceCameraControlRig(HGameBotInstance instance, ScreenSpaceControls controls);
+extern "C" __declspec(dllexport) bool GameBot_Scene_RegisterKeyboardEvent(HGameBotInstance instance, char* keysym, bool isPressed);
+
 
 // scene API
 extern "C" __declspec(dllexport) bool GameBot_Scene_SetCameraTransform(HGameBotInstance instance, PlainReply* pReply, Transform transform);

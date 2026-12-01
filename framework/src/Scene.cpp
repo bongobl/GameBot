@@ -213,12 +213,38 @@ Scene::Scene(int64_t windowHandle, RenderConfig renderConfig) :
 
 	mousePosition = sf::Mouse::getPosition(window);
 
+	// Dummy: hardcoding some sample actions for some keys
+	std::unique_lock<std::shared_mutex> eventMapLock(m_EventTracker.m_ActionsFromEventMutex);
+	m_EventTracker.m_ActionsFromEvent["KeyPress-Up"] = { new Action("Hi I am an UP action"), new Action("Hi this is another UP action") };
+	m_EventTracker.m_ActionsFromEvent["KeyPress-Down"] = { new Action("Hi I am a DOWN action") };
+	m_EventTracker.m_ActionsFromEvent["KeyPress-u"] = { new Action("Hi, the U key was pressed") };
+	m_EventTracker.m_ActionsFromEvent["KeyRelease-u"] = { new Action("Hi, the U key was released") };
+	m_EventTracker.m_ActionsFromEvent["KeyPress-Left"] = { new Action("Going LEFT yay") };
+	m_EventTracker.m_ActionsFromEvent["KeyPress-Right"] = { new Action("Swaying RIGHT"), new Action("Going even farther to the RIGHT") };
+
+
 	// The thread that initializes this window may not be the one that renders to it
-	// deactivate OpenGL context for this thread
+	// deactivate OpenGL context for this thread. (in all our apps they are the same thread though)
 	(void)window.setActive(false);
 }
 Scene::~Scene()
 {
+	// Clear event-action bindings
+	std::unique_lock<std::shared_mutex> eventMapLock(m_EventTracker.m_ActionsFromEventMutex);
+	for (auto iter = m_EventTracker.m_ActionsFromEvent.begin(); iter != m_EventTracker.m_ActionsFromEvent.end(); ++iter) {
+
+		EventTracker::ActionArrayT& actions = iter->second;
+
+		for (int i = 0; i < actions.size(); ++i) {
+			Action*& pCurrAction = actions.at(i);
+			std::cout << pCurrAction->m_SampleBehaviorProse << std::endl;
+			delete pCurrAction;
+			pCurrAction = nullptr;
+		}
+	}
+
+	m_EventTracker.m_ActionsFromEvent.clear();
+
 	delete m_pWindow;
 	m_pWindow = nullptr;
 }
@@ -234,7 +260,7 @@ bool Scene::isSelfManagedRenderWindowOpen() const
 
 void Scene::updateState(float deltaTime)
 {
-	// activate OpenGL context for on thread for drawing
+	// activate OpenGL context for on thread (idk if we need to do this for event polling/window stuff, but leaving it here to be safe)
 	(void)m_pWindow->setActive(true);
 
 	// Update mouse tracking
@@ -242,7 +268,9 @@ void Scene::updateState(float deltaTime)
 	mousePosition = sf::Mouse::getPosition(*m_pWindow);
 	sf::Vector2i deltaMouseScreenSpace = mousePosition - prevFrameMousePosition;
 
-	
+	// process accumulated events
+	processFrameEvents();
+
 	// Scene controls for self managed windows
 	if (m_isWindowSelfManaged) {
 
@@ -293,6 +321,10 @@ void Scene::updateState(float deltaTime)
 void Scene::render()
 {
 	std::shared_lock<std::shared_mutex> renderConfigLock(m_RenderConfigMutex);
+
+	// activate OpenGL context for on thread for drawing
+	(void)m_pWindow->setActive(true);
+
 	// Draw
 	m_pWindow->clear();
 
@@ -381,4 +413,39 @@ void Scene::makeSnapshot(SnapshotData* pSnapshotData, PlainReply* pReply, uint8_
 
 	pReply->success = true;
 	strcpy(pReply->message, message.c_str());
+}
+
+void Scene::registerKeyboardEvent(char* keysym, bool isPressed)
+{
+	std::unique_lock<std::mutex> renderConfigLock(m_EventTracker.m_FrameEventsMutex);
+
+	// convert raw UI event keysym into Event
+	Event keyEvent = { .m_KeyStr = (isPressed ? "KeyPress-" : "KeyRelease-") + std::string(keysym)};
+
+	//std::cout << keyEvent.m_KeyStr << std::endl;
+	m_EventTracker.m_FrameEvents.push(keyEvent);
+}
+
+// Private helpers
+void Scene::processFrameEvents()
+{
+	std::unique_lock<std::mutex> eventsLock(m_EventTracker.m_FrameEventsMutex);
+	std::shared_lock<std::shared_mutex> eventMapLock(m_EventTracker.m_ActionsFromEventMutex);
+
+	while (!m_EventTracker.m_FrameEvents.empty()) {
+		Event currEvent = m_EventTracker.m_FrameEvents.front();
+
+		const auto& eventAndActionsIter = m_EventTracker.m_ActionsFromEvent.find(currEvent.m_KeyStr);
+
+		if (eventAndActionsIter != m_EventTracker.m_ActionsFromEvent.end()) {
+			const EventTracker::ActionArrayT& actions = eventAndActionsIter->second;
+
+			std::cout << "---" << std::endl;
+			for (int i = 0; i < actions.size(); ++i) {
+				Action* pCurrAction = actions.at(i);
+				pCurrAction->execute();
+			}
+		}
+		m_EventTracker.m_FrameEvents.pop();
+	}
 }

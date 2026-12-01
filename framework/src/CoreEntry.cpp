@@ -124,7 +124,7 @@ extern "C" __declspec(dllexport) bool scene_updateRenderConfig(InstanceData inst
 extern "C" __declspec(dllexport) bool scene_updateScreenSpaceCameraControlRig(InstanceData instanceData, ScreenSpaceControls controls)
 {
 	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_TEMP_moveCameraLocalSpace(): instanceData.pCoreData was null" << std::endl;
+		std::cerr << "Core entry scene_updateScreenSpaceCameraControlRig(): instanceData.pCoreData was null" << std::endl;
 		return false;
 	}
 
@@ -133,11 +133,32 @@ extern "C" __declspec(dllexport) bool scene_updateScreenSpaceCameraControlRig(In
 	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
 
 	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_TEMP_moveCameraLocalSpace(): pCoreData->m_pScene was null" << std::endl;
+		std::cerr << "Core entry scene_updateScreenSpaceCameraControlRig(): pCoreData->m_pScene was null" << std::endl;
 		return false;
 	}
 
 	pCoreData->m_pScene->updateScreenSpaceCameraControlRig(controls);
+	return true;
+}
+
+extern "C" __declspec(dllexport) bool scene_registerKeyboardEvent(InstanceData instanceData, char* keysym, bool isPressed)
+{
+
+	if (!instanceData.pCoreData) {
+		std::cerr << "Core entry scene_registerKeyboardEvent(): instanceData.pCoreData was null" << std::endl;
+		return false;
+	}
+
+	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
+
+	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
+
+	if (!pCoreData->m_pScene) {
+		std::cerr << "Core entry scene_registerKeyboardEvent(): pCoreData->m_pScene was null" << std::endl;
+		return false;
+	}
+
+	pCoreData->m_pScene->registerKeyboardEvent(keysym, isPressed);
 	return true;
 }
 

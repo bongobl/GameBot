@@ -15,6 +15,7 @@ extern "C" __declspec(dllexport) bool scene_updateFrame(InstanceData instanceDat
 extern "C" __declspec(dllexport) bool scene_isSelfManagedRenderWindowOpen(InstanceData instanceData);
 extern "C" __declspec(dllexport) bool scene_updateRenderConfig(InstanceData instanceData, RenderConfig renderConfig);
 extern "C" __declspec(dllexport) bool scene_updateScreenSpaceCameraControlRig(InstanceData instanceData, ScreenSpaceControls controls);
+extern "C" __declspec(dllexport) bool scene_registerKeyboardEvent(InstanceData instanceData, char* keysym, bool isPressed);
 
 // scene API
 extern "C" __declspec(dllexport) bool scene_setCameraTransform(InstanceData instanceData, PlainReply* pReply, Transform transform);

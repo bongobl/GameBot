@@ -74,6 +74,22 @@ extern "C" __declspec(dllexport) bool GameBot_Instance_Intialize(HGameBotInstanc
         return false;
     }
 
+    PfnCore_Scene_UpdateScreenSpaceCameraControlRig pfnCore_Scene_UpdateScreenSpaceCameraControlRig = (PfnCore_Scene_UpdateScreenSpaceCameraControlRig)GetProcAddress(hDll, "scene_updateScreenSpaceCameraControlRig");
+
+    if (pfnCore_Scene_UpdateScreenSpaceCameraControlRig == NULL) {
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_updateScreenSpaceCameraControlRig could not load\n");
+        FreeLibrary(hDll);
+        return false;
+    }
+
+    PfnCore_Scene_RegisterKeyboardEvent pfnCore_Scene_RegisterKeyboardEvent = (PfnCore_Scene_RegisterKeyboardEvent)GetProcAddress(hDll, "scene_registerKeyboardEvent");
+
+    if (pfnCore_Scene_RegisterKeyboardEvent == NULL) {
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_registerKeyboardEvent could not load\n");
+        FreeLibrary(hDll);
+        return false;
+    }
+
     PfnCore_Scene_SetCameraTransform pfnCore_Scene_SetCameraTransform = (PfnCore_Scene_SetCameraTransform)GetProcAddress(hDll, "scene_setCameraTransform");
 
     if (pfnCore_Scene_SetCameraTransform == NULL) {
@@ -86,14 +102,6 @@ extern "C" __declspec(dllexport) bool GameBot_Instance_Intialize(HGameBotInstanc
 
     if (pfnCore_Scene_GetCameraTransform == NULL) {
         fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_getCameraTransform could not load\n");
-        FreeLibrary(hDll);
-        return false;
-    }
-
-    PfnCore_Scene_UpdateScreenSpaceCameraControlRig pfnCore_Scene_UpdateScreenSpaceCameraControlRig = (PfnCore_Scene_UpdateScreenSpaceCameraControlRig)GetProcAddress(hDll, "scene_updateScreenSpaceCameraControlRig");
-
-    if (pfnCore_Scene_UpdateScreenSpaceCameraControlRig == NULL) {
-        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_updateScreenSpaceCameraControlRig could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -159,10 +167,11 @@ extern "C" __declspec(dllexport) bool GameBot_Instance_Intialize(HGameBotInstanc
         .pfnCore_Scene_UpdateFrame = pfnCore_Scene_UpdateFrame,
         .pfnCore_Scene_IsSelfManagedRenderWindowOpen = pfnCore_Scene_IsSelfManagedRenderWindowOpen,
         .pfnCore_Scene_UpdateRenderConfig = pfnCore_Scene_UpdateRenderConfig,
+        .pfnCore_Scene_UpdateScreenSpaceCameraControlRig = pfnCore_Scene_UpdateScreenSpaceCameraControlRig,
+        .pfnCore_Scene_RegisterKeyboardEvent = pfnCore_Scene_RegisterKeyboardEvent,
 
         .pfnCore_Scene_SetCameraTransform = pfnCore_Scene_SetCameraTransform,
         .pfnCore_Scene_GetCameraTransform = pfnCore_Scene_GetCameraTransform,
-        .pfnCore_Scene_UpdateScreenSpaceCameraControlRig = pfnCore_Scene_UpdateScreenSpaceCameraControlRig,
         .pfnCore_Scene_AddEntity = pfnCore_Scene_AddEntity,
         .pfnCore_Scene_ModifyEntity = pfnCore_Scene_ModifyEntity,
         .pfnCore_Scene_GetEntityData = pfnCore_Scene_GetEntityData,
@@ -263,6 +272,16 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_UpdateScreenSpaceCameraContr
     return pInstanceData->pfnCore_Scene_UpdateScreenSpaceCameraControlRig(*pInstanceData, controls);
 }
 
+extern "C" __declspec(dllexport) bool GameBot_Scene_RegisterKeyboardEvent(HGameBotInstance instance, char* keysym, bool isPressed)
+{
+    if (!instance.pData) {
+        fprintf(stderr, "GameBot_Scene_UpdateScreenSpaceCameraControlRig: instance.pData was null\n");
+        return false;
+    }
+
+    InstanceData* pInstanceData = (InstanceData*)instance.pData;
+    return pInstanceData->pfnCore_Scene_RegisterKeyboardEvent(*pInstanceData, keysym, isPressed);
+}
 extern "C" __declspec(dllexport) bool GameBot_Scene_SetCameraTransform(HGameBotInstance instance, PlainReply* pReply, Transform transform)
 {
     if (!instance.pData) {

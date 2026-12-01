@@ -20,6 +20,7 @@ typedef bool (*PfnCore_Scene_UpdateFrame)(InstanceData, float);
 typedef bool (*PfnCore_Scene_IsSelfManagedRenderWindowOpen)(InstanceData);
 typedef bool (*PfnCore_Scene_UpdateRenderConfig)(InstanceData, RenderConfig);
 typedef bool (*PfnCore_Scene_UpdateScreenSpaceCameraControlRig)(InstanceData, ScreenSpaceControls);
+typedef bool (*PfnCore_Scene_RegisterKeyboardEvent)(InstanceData, char*, bool);
 
 // scene API
 typedef bool (*PfnCore_Scene_SetCameraTransform)(InstanceData, PlainReply*, Transform);
@@ -45,10 +46,11 @@ struct InstanceData
     PfnCore_Scene_UpdateFrame pfnCore_Scene_UpdateFrame;
     PfnCore_Scene_IsSelfManagedRenderWindowOpen pfnCore_Scene_IsSelfManagedRenderWindowOpen;
     PfnCore_Scene_UpdateRenderConfig pfnCore_Scene_UpdateRenderConfig;
+    PfnCore_Scene_UpdateScreenSpaceCameraControlRig pfnCore_Scene_UpdateScreenSpaceCameraControlRig;
+    PfnCore_Scene_RegisterKeyboardEvent pfnCore_Scene_RegisterKeyboardEvent;
 
     PfnCore_Scene_SetCameraTransform pfnCore_Scene_SetCameraTransform;
     PfnCore_Scene_GetCameraTransform pfnCore_Scene_GetCameraTransform;
-    PfnCore_Scene_UpdateScreenSpaceCameraControlRig pfnCore_Scene_UpdateScreenSpaceCameraControlRig;
     PfnCore_Scene_AddEntity pfnCore_Scene_AddEntity;
     PfnCore_Scene_ModifyEntity pfnCore_Scene_ModifyEntity;
     PfnCore_Scene_GetEntityData pfnCore_Scene_GetEntityData;
