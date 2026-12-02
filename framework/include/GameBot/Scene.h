@@ -9,7 +9,7 @@
 #include <iostream>
 
 class Camera {
-public:
+public: // TODO: look into making this private
 	struct ComputedState {
 		// computed states
 		float pixelsPerWorldUnit = 1;
@@ -82,7 +82,7 @@ struct Action {
 	virtual void execute() {
 
 		// TODO: will likely need a mutex here
-		std::cout << "Executing action " << m_SampleBehaviorProse << std::endl;
+		std::cout << "Executing " << m_SampleBehaviorProse << std::endl;
 	}
 };
 struct Event {
@@ -92,16 +92,26 @@ struct Event {
 	// Add union of various specific event metadata structs here if needed (key presses don't need them)
 };
 
-struct EventTracker {
+class EventTracker {
 	
 	// Queue of frame events
-	mutable std::mutex m_FrameEventsMutex;
-	std::queue<Event> m_FrameEvents;
+	mutable std::mutex m_FrameEventQueueMutex;
+	std::queue<Event> m_FrameEventQueue;
 
+public:
+	EventTracker();
+	~EventTracker();
 	// Map of events to actions
 	mutable std::shared_mutex m_ActionsFromEventMutex;
 	using ActionArrayT = std::vector<Action*>;
 	std::unordered_map<Event::KeyT, ActionArrayT> m_ActionsFromEvent;
+
+	void processFrameEvents();
+	void createKeyboardEvent(CreateKeyboardEventReply* pReply, const char* keysym, bool onPress);
+	void addRawKeyboardEventToFrameEventQueue(const char* keysym, bool isPressed);
+
+	EventTracker(const EventTracker& other) = delete;
+	EventTracker operator=(const EventTracker& other) = delete;
 };
 class Scene {
 
@@ -118,9 +128,7 @@ class Scene {
 	GridView m_GridView;
 
 	EntityList m_EntityList;
-
 	Camera m_Camera;
-
 	EventTracker m_EventTracker;
 
 public:
@@ -137,10 +145,7 @@ public:
 
 	EntityList* getEntityList();
 	Camera* getCamera();
+	EventTracker* getEventTracker();
 
 	void makeSnapshot(SnapshotData* pSnapshotData, PlainReply* pReply, uint8_t transformSpace);
-
-	void registerKeyboardEvent(char* keysym, bool isPressed);
-private:
-	void processFrameEvents();
 };

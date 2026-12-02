@@ -92,7 +92,6 @@ public:
 	void syncTransforms(bool preserveLocal);
 };
 
-// TODO: rename to scene root
 struct EntityList {
 
 	// Managing

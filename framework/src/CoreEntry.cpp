@@ -141,11 +141,11 @@ extern "C" __declspec(dllexport) bool scene_updateScreenSpaceCameraControlRig(In
 	return true;
 }
 
-extern "C" __declspec(dllexport) bool scene_registerKeyboardEvent(InstanceData instanceData, char* keysym, bool isPressed)
+extern "C" __declspec(dllexport) bool scene_onKeyboardKeyUsed(InstanceData instanceData, char* keysym, bool isPressed)
 {
 
 	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_registerKeyboardEvent(): instanceData.pCoreData was null" << std::endl;
+		std::cerr << "Core entry scene_onKeyboardKeyUsed(): instanceData.pCoreData was null" << std::endl;
 		return false;
 	}
 
@@ -154,11 +154,12 @@ extern "C" __declspec(dllexport) bool scene_registerKeyboardEvent(InstanceData i
 	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
 
 	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_registerKeyboardEvent(): pCoreData->m_pScene was null" << std::endl;
+		std::cerr << "Core entry scene_onKeyboardKeyUsed(): pCoreData->m_pScene was null" << std::endl;
 		return false;
 	}
 
-	pCoreData->m_pScene->registerKeyboardEvent(keysym, isPressed);
+	EventTracker* pEventTracker = pCoreData->m_pScene->getEventTracker();
+	pEventTracker->addRawKeyboardEventToFrameEventQueue(keysym, isPressed);
 	return true;
 }
 
@@ -361,5 +362,30 @@ extern "C" __declspec(dllexport) bool scene_makeSnapshot(InstanceData instanceDa
 	}
 
 	pCoreData->m_pScene->makeSnapshot(pSnapshot, pReply, transformSpace);
+	return pReply->success;
+}
+
+extern "C" __declspec(dllexport) bool scene_createKeyboardEvent(InstanceData instanceData, CreateKeyboardEventReply* pReply, const char* keysym, bool onPress)
+{
+	if (!instanceData.pCoreData) {
+		std::cerr << "Core entry scene_createKeyboardEvent(): instanceData.pCoreData was null" << std::endl;
+		pReply->success = false;
+		strcpy(pReply->message, "Internal failure in framework on scene_createKeyboardEvent()");
+		return false;
+	}
+
+	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
+
+	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
+
+	if (!pCoreData->m_pScene) {
+		std::cerr << "Core entry scene_createKeyboardEvent(): pCoreData->m_pScene was null" << std::endl;
+		pReply->success = false;
+		strcpy(pReply->message, "Internal failure in framework: calling scene_createKeyboardEvent() on non-existent scene");
+		return false;
+	}
+
+	EventTracker* pEventTracker = pCoreData->m_pScene->getEventTracker();
+	pEventTracker->createKeyboardEvent(pReply, keysym, onPress);
 	return pReply->success;
 }

@@ -20,7 +20,7 @@ typedef bool (*PfnCore_Scene_UpdateFrame)(InstanceData, float);
 typedef bool (*PfnCore_Scene_IsSelfManagedRenderWindowOpen)(InstanceData);
 typedef bool (*PfnCore_Scene_UpdateRenderConfig)(InstanceData, RenderConfig);
 typedef bool (*PfnCore_Scene_UpdateScreenSpaceCameraControlRig)(InstanceData, ScreenSpaceControls);
-typedef bool (*PfnCore_Scene_RegisterKeyboardEvent)(InstanceData, char*, bool);
+typedef bool (*PfnCore_OnKeyboardKeyUsed)(InstanceData, char*, bool);
 
 // scene API
 typedef bool (*PfnCore_Scene_SetCameraTransform)(InstanceData, PlainReply*, Transform);
@@ -31,6 +31,8 @@ typedef bool (*PfnCore_Scene_GetEntityData)(InstanceData, EntityDataReply*, Enti
 typedef bool (*PfnCore_Scene_RemoveEntity)(InstanceData, PlainReply*, uint16_t);
 typedef bool (*PfnCore_Scene_RemoveAllEntities)(InstanceData, PlainReply*);
 typedef bool (*PfnCore_Scene_MakeSnapshot)(InstanceData, PlainReply*, SnapshotData*, uint8_t);
+
+typedef bool (*PfnCore_Scene_CreateKeyboardEvent)(InstanceData, CreateKeyboardEventReply*, const char*, bool);
 
 
 
@@ -47,7 +49,7 @@ struct InstanceData
     PfnCore_Scene_IsSelfManagedRenderWindowOpen pfnCore_Scene_IsSelfManagedRenderWindowOpen;
     PfnCore_Scene_UpdateRenderConfig pfnCore_Scene_UpdateRenderConfig;
     PfnCore_Scene_UpdateScreenSpaceCameraControlRig pfnCore_Scene_UpdateScreenSpaceCameraControlRig;
-    PfnCore_Scene_RegisterKeyboardEvent pfnCore_Scene_RegisterKeyboardEvent;
+    PfnCore_OnKeyboardKeyUsed pfnCore_Scene_OnKeyboardKeyUsed;
 
     PfnCore_Scene_SetCameraTransform pfnCore_Scene_SetCameraTransform;
     PfnCore_Scene_GetCameraTransform pfnCore_Scene_GetCameraTransform;
@@ -57,6 +59,8 @@ struct InstanceData
     PfnCore_Scene_RemoveEntity pfnCore_Scene_RemoveEntity;
     PfnCore_Scene_RemoveAllEntities pfnCore_Scene_RemoveAllEntities;
     PfnCore_Scene_MakeSnapshot pfnCore_Scene_MakeSnapshot;
+
+    PfnCore_Scene_CreateKeyboardEvent pfnCore_Scene_CreateKeyboardEvent;
 
     void* pCoreData;
 };
