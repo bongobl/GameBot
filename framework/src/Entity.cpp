@@ -676,7 +676,6 @@ void EntityList::API_getEntityData(EntityDataReply* pReply, EntityQuerySpec quer
 
 void EntityList::API_modifyEntity(PlainReply* pReply, EntityData params)
 {
-
 	std::shared_lock<std::shared_mutex> mapLock(m_EntityIterFromIdMutex);
 
 	// tentatively set success string

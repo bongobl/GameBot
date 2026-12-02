@@ -6,6 +6,16 @@ def runShapesLatticeTest():
 
     gameBotFramework = window.framework
 
+    keyboardEventCreationReply = gb.CreateKeyboardEventReply()
+    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, b"u", True)
+    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, b"u", False)
+    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, b"Up", True)
+    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, b"Down", True)
+    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, b"Left", True)
+    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, b"Right", True)
+    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, b"Right", True)
+    print(keyboardEventCreationReply)
+
     input("Press Enter")
 
     transformReply = gb.TransformReply();

@@ -150,12 +150,14 @@ class Window(tk.Tk):
             )
         )
         
-
         # reset for next frame  so we don't double use it
         self.mouseScrollDelta = 0
 
         #print("------------ Frame deliminer -----------")
-        self.after(0, self.onFrameUpdate)
+
+        # Note: update again as soon as possible but need to allow some time
+        # for UI to refresh (using 2ms instead of 0)
+        self.after(2, self.onFrameUpdate)
 
     def onClickedShowTransformsButton(self):
         self.framework.renderConfig.showTransforms = not self.framework.renderConfig.showTransforms

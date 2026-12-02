@@ -6,6 +6,7 @@ from typing import Literal, Union, Annotated, Any
 
 
 MAX_REPLY_MESSAGE_LENGTH = 512
+MAX_EVENT_KEY_LENGTH = 256
 ROOT_ENTITY_ID = 0x0
 
 ######## Vec2 ########
@@ -719,6 +720,22 @@ class NumEntitiesReply(ctypes.Structure):
 
     def __str__(self):
         return f"(NumEntitiesReply: success = {self.success}, message = {self.message.decode('utf-8')}, numEntities = {self.numEntities})"
+
+class CreateKeyboardEventReply(ctypes.Structure):
+    
+    _fields_ = [
+        ("success", ctypes.c_bool),
+        ("message", ctypes.c_char * MAX_REPLY_MESSAGE_LENGTH),
+        ("eventKey", ctypes.c_char * MAX_REPLY_MESSAGE_LENGTH),
+    ]
+
+    def __init__(self, success = False, message = b"UNINITIALIZED_MESSAGE", eventKey = b"UNINITIALIZED_EVENT_KEY"):
+        self.success = success
+        self.message = message
+        self.eventKey = eventKey
+
+    def __str__(self):
+        return f"(CreateKeyboardEventReply: success = {self.success}, message = {self.message.decode('utf-8')}, eventKey = {self.eventKey.decode('utf-8')})"
 
 class SceneDataReplyModel(PlainReplyMCPPayload):
     cameraTransform: TransformMCPPayload

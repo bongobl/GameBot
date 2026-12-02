@@ -181,6 +181,88 @@ void GridView::draw(sf::RenderWindow& window, const Camera& camera)
 }
 
 ///////////////////////////////////////////////////////////////////
+EventTracker::EventTracker()
+{
+
+}
+EventTracker::~EventTracker()
+{
+	// Clear event-action bindings, need to delete heap allocated actions arrays
+	std::unique_lock<std::shared_mutex> eventMapLock(m_ActionsFromEventMutex);
+
+	for (auto iter = m_ActionsFromEvent.begin(); iter != m_ActionsFromEvent.end(); ++iter) {
+
+		EventTracker::ActionArrayT& actions = iter->second;
+
+		for (int i = 0; i < actions.size(); ++i) {
+			Action*& pCurrAction = actions.at(i);
+			std::cout << "deleting action " << pCurrAction->m_SampleBehaviorProse << std::endl;
+			delete pCurrAction;
+			pCurrAction = nullptr;
+		}
+	}
+
+	m_ActionsFromEvent.clear();
+}
+
+void EventTracker::processFrameEvents()
+{
+	std::unique_lock<std::mutex> eventsLock(m_FrameEventQueueMutex);
+	std::shared_lock<std::shared_mutex> eventMapLock(m_ActionsFromEventMutex);
+
+	while (!m_FrameEventQueue.empty()) {
+		Event currEvent = m_FrameEventQueue.front();
+
+		const auto& eventAndActionsIter = m_ActionsFromEvent.find(currEvent.m_KeyStr);
+
+		if (eventAndActionsIter != m_ActionsFromEvent.end()) {
+			const EventTracker::ActionArrayT& actions = eventAndActionsIter->second;
+
+			std::cout << "---" << std::endl;
+			for (int i = 0; i < actions.size(); ++i) {
+				Action* pCurrAction = actions.at(i);
+				pCurrAction->execute();
+			}
+		}
+		m_FrameEventQueue.pop();
+	}
+}
+
+void EventTracker::createKeyboardEvent(CreateKeyboardEventReply* pReply, const char* keysym, bool onPress)
+{
+	std::unique_lock<std::shared_mutex> eventMapLock(m_ActionsFromEventMutex);
+
+	std::string message = "";
+
+	std::string eventKey = (onPress ? "KeyPress-" : "KeyRelease-") + std::string(keysym);
+	Action* pAction = new Action("sample action for " + std::string(keysym) + (onPress ? " key press" : " key release"));
+	EventTracker::ActionArrayT singleActionArray = { pAction };
+	auto [iter, wasInserted] = m_ActionsFromEvent.try_emplace(eventKey, singleActionArray);
+
+	strcpy(pReply->eventKey, eventKey.c_str());
+
+	if (!wasInserted) {
+		message = "Keyboard event for " + std::string(keysym) + " already exists, event key provided";
+	}
+
+	if (message == "") {
+		message = "Entity added successfully";
+	}
+	strcpy(pReply->message, message.c_str());
+	pReply->success = wasInserted;
+}
+
+void EventTracker::addRawKeyboardEventToFrameEventQueue(const char* keysym, bool isPressed)
+{
+	std::unique_lock<std::mutex> renderConfigLock(m_FrameEventQueueMutex);
+
+	// convert raw UI event keysym into Event
+	Event keyEvent = { .m_KeyStr = (isPressed ? "KeyPress-" : "KeyRelease-") + std::string(keysym) };
+
+	//std::cout << keyEvent.m_KeyStr << std::endl;
+	m_FrameEventQueue.push(keyEvent);
+}
+///////////////////////////////////////////////////////////////////
 Scene::Scene(int64_t windowHandle, RenderConfig renderConfig) :
 	m_RenderConfig(renderConfig)
 {
@@ -213,38 +295,12 @@ Scene::Scene(int64_t windowHandle, RenderConfig renderConfig) :
 
 	mousePosition = sf::Mouse::getPosition(window);
 
-	// Dummy: hardcoding some sample actions for some keys
-	std::unique_lock<std::shared_mutex> eventMapLock(m_EventTracker.m_ActionsFromEventMutex);
-	m_EventTracker.m_ActionsFromEvent["KeyPress-Up"] = { new Action("Hi I am an UP action"), new Action("Hi this is another UP action") };
-	m_EventTracker.m_ActionsFromEvent["KeyPress-Down"] = { new Action("Hi I am a DOWN action") };
-	m_EventTracker.m_ActionsFromEvent["KeyPress-u"] = { new Action("Hi, the U key was pressed") };
-	m_EventTracker.m_ActionsFromEvent["KeyRelease-u"] = { new Action("Hi, the U key was released") };
-	m_EventTracker.m_ActionsFromEvent["KeyPress-Left"] = { new Action("Going LEFT yay") };
-	m_EventTracker.m_ActionsFromEvent["KeyPress-Right"] = { new Action("Swaying RIGHT"), new Action("Going even farther to the RIGHT") };
-
-
 	// The thread that initializes this window may not be the one that renders to it
 	// deactivate OpenGL context for this thread. (in all our apps they are the same thread though)
 	(void)window.setActive(false);
 }
 Scene::~Scene()
 {
-	// Clear event-action bindings
-	std::unique_lock<std::shared_mutex> eventMapLock(m_EventTracker.m_ActionsFromEventMutex);
-	for (auto iter = m_EventTracker.m_ActionsFromEvent.begin(); iter != m_EventTracker.m_ActionsFromEvent.end(); ++iter) {
-
-		EventTracker::ActionArrayT& actions = iter->second;
-
-		for (int i = 0; i < actions.size(); ++i) {
-			Action*& pCurrAction = actions.at(i);
-			std::cout << pCurrAction->m_SampleBehaviorProse << std::endl;
-			delete pCurrAction;
-			pCurrAction = nullptr;
-		}
-	}
-
-	m_EventTracker.m_ActionsFromEvent.clear();
-
 	delete m_pWindow;
 	m_pWindow = nullptr;
 }
@@ -269,7 +325,7 @@ void Scene::updateState(float deltaTime)
 	sf::Vector2i deltaMouseScreenSpace = mousePosition - prevFrameMousePosition;
 
 	// process accumulated events
-	processFrameEvents();
+	m_EventTracker.processFrameEvents();
 
 	// Scene controls for self managed windows
 	if (m_isWindowSelfManaged) {
@@ -381,6 +437,10 @@ Camera* Scene::getCamera()
 	return &m_Camera;
 }
 
+EventTracker* Scene::getEventTracker()
+{
+	return &m_EventTracker;
+}
 void Scene::makeSnapshot(SnapshotData* pSnapshotData, PlainReply* pReply, uint8_t transformSpace)
 {
 	// Lock camera and entities mutexes so that snapshot is atomic
@@ -413,39 +473,4 @@ void Scene::makeSnapshot(SnapshotData* pSnapshotData, PlainReply* pReply, uint8_
 
 	pReply->success = true;
 	strcpy(pReply->message, message.c_str());
-}
-
-void Scene::registerKeyboardEvent(char* keysym, bool isPressed)
-{
-	std::unique_lock<std::mutex> renderConfigLock(m_EventTracker.m_FrameEventsMutex);
-
-	// convert raw UI event keysym into Event
-	Event keyEvent = { .m_KeyStr = (isPressed ? "KeyPress-" : "KeyRelease-") + std::string(keysym)};
-
-	//std::cout << keyEvent.m_KeyStr << std::endl;
-	m_EventTracker.m_FrameEvents.push(keyEvent);
-}
-
-// Private helpers
-void Scene::processFrameEvents()
-{
-	std::unique_lock<std::mutex> eventsLock(m_EventTracker.m_FrameEventsMutex);
-	std::shared_lock<std::shared_mutex> eventMapLock(m_EventTracker.m_ActionsFromEventMutex);
-
-	while (!m_EventTracker.m_FrameEvents.empty()) {
-		Event currEvent = m_EventTracker.m_FrameEvents.front();
-
-		const auto& eventAndActionsIter = m_EventTracker.m_ActionsFromEvent.find(currEvent.m_KeyStr);
-
-		if (eventAndActionsIter != m_EventTracker.m_ActionsFromEvent.end()) {
-			const EventTracker::ActionArrayT& actions = eventAndActionsIter->second;
-
-			std::cout << "---" << std::endl;
-			for (int i = 0; i < actions.size(); ++i) {
-				Action* pCurrAction = actions.at(i);
-				pCurrAction->execute();
-			}
-		}
-		m_EventTracker.m_FrameEvents.pop();
-	}
 }

@@ -57,8 +57,8 @@ class Framework(ctypes.Structure):
         self.runtimeLib.GameBot_Scene_UpdateScreenSpaceCameraControlRig.argtypes = [Framework, ScreenSpaceControls]
         self.runtimeLib.GameBot_Scene_UpdateScreenSpaceCameraControlRig.restype = ctypes.c_bool
 
-        self.runtimeLib.GameBot_Scene_RegisterKeyboardEvent.argtypes = [Framework, ctypes.c_char_p, ctypes.c_bool]
-        self.runtimeLib.GameBot_Scene_RegisterKeyboardEvent.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_OnKeyboardKeyUsed.argtypes = [Framework, ctypes.c_char_p, ctypes.c_bool]
+        self.runtimeLib.GameBot_Scene_OnKeyboardKeyUsed.restype = ctypes.c_bool
 
         # Scene API
         self.runtimeLib.GameBot_Scene_SetCameraTransform.argtypes = [Framework, ctypes.POINTER(PlainReply), Transform]
@@ -82,13 +82,16 @@ class Framework(ctypes.Structure):
         self.runtimeLib.GameBot_Scene_RemoveAllEntities.argtypes = [Framework, ctypes.POINTER(PlainReply)]
         self.runtimeLib.GameBot_Scene_RemoveAllEntities.restype = ctypes.c_bool
         
-        # Snapshot
         self.runtimeLib.GameBot_Scene_MakeSnapshot.argtypes = [Framework, ctypes.POINTER(PlainReply), ctypes.POINTER(Snapshot), c_uint8]
         self.runtimeLib.GameBot_Scene_MakeSnapshot.restype = ctypes.c_bool
+
+        self.runtimeLib.GameBot_Scene_CreateKeyboardEvent.argtypes = [Framework, ctypes.POINTER(CreateKeyboardEventReply), ctypes.c_char_p, ctypes.c_bool]
+        self.runtimeLib.GameBot_Scene_CreateKeyboardEvent.restype = ctypes.c_bool
 
         self.runtimeLib.GameBot_Scene_DisposeSnapshot.argtypes = [ctypes.POINTER(Snapshot), ctypes.POINTER(PlainReply)]
         self.runtimeLib.GameBot_Scene_DisposeSnapshot.restype = ctypes.c_bool
 
+        # Snapshot
         self.runtimeLib.GameBot_Snapshot_GetNumEntities.argtypes = [Snapshot, ctypes.POINTER(PlainReply), ctypes.POINTER(ctypes.c_uint64)]
         self.runtimeLib.GameBot_Snapshot_GetNumEntities.restype = ctypes.c_bool
 
@@ -154,7 +157,7 @@ class Framework(ctypes.Structure):
         return self.runtimeLib.GameBot_Scene_UpdateScreenSpaceCameraControlRig(self, controls)
 
     def RegisterKeyboardEvent(self, keysym, isPressed):
-        return self.runtimeLib.GameBot_Scene_RegisterKeyboardEvent(self, keysym, isPressed)
+        return self.runtimeLib.GameBot_Scene_OnKeyboardKeyUsed(self, keysym, isPressed)
 
     def SetCameraTransform(self, outReply, transform):
         return self.runtimeLib.GameBot_Scene_SetCameraTransform(self, ctypes.byref(outReply), transform)
@@ -176,6 +179,9 @@ class Framework(ctypes.Structure):
 
     def RemoveAllEntities(self, outReply):
         return self.runtimeLib.GameBot_Scene_RemoveAllEntities(self, ctypes.byref(outReply))
+
+    def CreateKeyboardEvent(self, outReply, keysym, isPressed):
+        return self.runtimeLib.GameBot_Scene_CreateKeyboardEvent(self, ctypes.byref(outReply), keysym, isPressed)
 
     # snapshot
     def MakeSnapshot(self, outReply, outSnapshot, transformSpaceIn):

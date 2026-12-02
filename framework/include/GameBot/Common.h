@@ -1,5 +1,6 @@
 #pragma once
 #define MAX_REPLY_MESSAGE_LENGTH 512
+#define MAX_EVENT_KEY_LENGTH 256
 #define ROOT_ENTITY_ID 0x0
 
 #include <stdint.h>
@@ -126,4 +127,10 @@ struct EntityDataReply {
     bool success = false;
     char message[MAX_REPLY_MESSAGE_LENGTH] = "UNINITIALIZED_MESSAGE";
     EntityData entityData;
+};
+
+struct CreateKeyboardEventReply {
+    bool success = false;
+    char message[MAX_REPLY_MESSAGE_LENGTH] = "UNINITIALIZED_MESSAGE";
+    char eventKey[MAX_EVENT_KEY_LENGTH] = "UNINITIALIZED_EVENT_KEY";
 };
