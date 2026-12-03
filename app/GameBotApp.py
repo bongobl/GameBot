@@ -246,6 +246,22 @@ def runNetworkService():
                             if not sendReplyToApp(reply):
                                 break;
 
+                        case gb.Command.CreateKeyboardEvent:
+
+                            status, errorMessage = gb.receiveMessage(buffer = paramsBuffer, connection = connToClient, size = ctypes.sizeof(gb.CreateKeyboardEventParams))
+                            if not status:
+                                # print error message and return to listening state
+                                print(errorMessage)
+                                break
+                            
+                            params = gb.CreateKeyboardEventParams.from_buffer_copy(paramsBuffer)
+                            print(f"Creating keyboard event: {params}")
+
+                            reply = gb.CreateKeyboardEventReply()
+                            framework.CreateKeyboardEvent(reply, params)
+
+                            if not sendReplyToApp(reply):
+                                break;
                         case gb.Command.Disconnecting:
                             
                             print(f"Client at {clientAddr} gracefully disconnected\n\n")

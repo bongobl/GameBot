@@ -414,7 +414,7 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_MakeSnapshot(HGameBotInstanc
     return result;
 }
 
-extern "C" __declspec(dllexport) bool GameBot_Scene_CreateKeyboardEvent(HGameBotInstance instance, CreateKeyboardEventReply* pReply, const char* keysym, bool onPress)
+extern "C" __declspec(dllexport) bool GameBot_Scene_CreateKeyboardEvent(HGameBotInstance instance, CreateKeyboardEventReply* pReply, CreateKeyboardEventParams params)
 {
     if (!instance.pData) {
         fprintf(stderr, "GameBot_Scene_RemoveAllEntities: instance.pData was null\n");
@@ -424,16 +424,17 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_CreateKeyboardEvent(HGameBot
     }
 
     InstanceData* pInstanceData = (InstanceData*)instance.pData;
-    return pInstanceData->pfnCore_Scene_CreateKeyboardEvent(*pInstanceData, pReply, keysym, onPress);
+    return pInstanceData->pfnCore_Scene_CreateKeyboardEvent(*pInstanceData, pReply, params);
 }
 
-extern "C" __declspec(dllexport) bool GameBot_Scene_DisposeSnapshot(HSnapshot* pSnapshot, PlainReply* pReply)
+// snapshot API
+extern "C" __declspec(dllexport) bool GameBot_Snapshot_Dispose(HSnapshot* pSnapshot, PlainReply* pReply)
 {
 
     if (!pSnapshot || !pSnapshot->pData) {
-        fprintf(stderr, "GameBot_Scene_DisposeSnapshot: either pSnapshot or pSnapshot->pData was null\n");
+        fprintf(stderr, "GameBot_Snapshot_Dispose: either pSnapshot or pSnapshot->pData was null\n");
         pReply->success = false;
-        strcpy(pReply->message, "App did not call GameBot_Scene_DisposeSnapshot() from its underlying framework correctly");
+        strcpy(pReply->message, "App did not call GameBot_Snapshot_Dispose() from its underlying framework correctly");
         return false;
     }
     

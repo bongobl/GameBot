@@ -7,13 +7,13 @@ def runShapesLatticeTest():
     gameBotFramework = window.framework
 
     keyboardEventCreationReply = gb.CreateKeyboardEventReply()
-    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, b"u", True)
-    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, b"u", False)
-    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, b"Up", True)
-    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, b"Down", True)
-    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, b"Left", True)
-    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, b"Right", True)
-    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, b"Right", True)
+    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"u", onPress=True))
+    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"u", onPress=False))
+    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"Up", onPress=True))
+    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"Down", onPress=True))
+    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"Left", onPress=True))
+    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"Right", onPress=True))
+    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"Right", onPress=True))
     print(keyboardEventCreationReply)
 
     input("Press Enter")

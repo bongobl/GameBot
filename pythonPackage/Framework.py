@@ -85,13 +85,13 @@ class Framework(ctypes.Structure):
         self.runtimeLib.GameBot_Scene_MakeSnapshot.argtypes = [Framework, ctypes.POINTER(PlainReply), ctypes.POINTER(Snapshot), c_uint8]
         self.runtimeLib.GameBot_Scene_MakeSnapshot.restype = ctypes.c_bool
 
-        self.runtimeLib.GameBot_Scene_CreateKeyboardEvent.argtypes = [Framework, ctypes.POINTER(CreateKeyboardEventReply), ctypes.c_char_p, ctypes.c_bool]
+        self.runtimeLib.GameBot_Scene_CreateKeyboardEvent.argtypes = [Framework, ctypes.POINTER(CreateKeyboardEventReply), CreateKeyboardEventParams]
         self.runtimeLib.GameBot_Scene_CreateKeyboardEvent.restype = ctypes.c_bool
 
-        self.runtimeLib.GameBot_Scene_DisposeSnapshot.argtypes = [ctypes.POINTER(Snapshot), ctypes.POINTER(PlainReply)]
-        self.runtimeLib.GameBot_Scene_DisposeSnapshot.restype = ctypes.c_bool
-
         # Snapshot
+        self.runtimeLib.GameBot_Snapshot_Dispose.argtypes = [ctypes.POINTER(Snapshot), ctypes.POINTER(PlainReply)]
+        self.runtimeLib.GameBot_Snapshot_Dispose.restype = ctypes.c_bool
+
         self.runtimeLib.GameBot_Snapshot_GetNumEntities.argtypes = [Snapshot, ctypes.POINTER(PlainReply), ctypes.POINTER(ctypes.c_uint64)]
         self.runtimeLib.GameBot_Snapshot_GetNumEntities.restype = ctypes.c_bool
 
@@ -180,15 +180,15 @@ class Framework(ctypes.Structure):
     def RemoveAllEntities(self, outReply):
         return self.runtimeLib.GameBot_Scene_RemoveAllEntities(self, ctypes.byref(outReply))
 
-    def CreateKeyboardEvent(self, outReply, keysym, isPressed):
-        return self.runtimeLib.GameBot_Scene_CreateKeyboardEvent(self, ctypes.byref(outReply), keysym, isPressed)
+    def CreateKeyboardEvent(self, outReply, params):
+        return self.runtimeLib.GameBot_Scene_CreateKeyboardEvent(self, ctypes.byref(outReply), params)
 
     # snapshot
     def MakeSnapshot(self, outReply, outSnapshot, transformSpaceIn):
         return self.runtimeLib.GameBot_Scene_MakeSnapshot(self, ctypes.byref(outReply), ctypes.byref(outSnapshot), transformSpaceIn)
 
     def DisposeSnapshot(self, outReply, outSnapshot):
-        return self.runtimeLib.GameBot_Scene_DisposeSnapshot(ctypes.byref(outSnapshot), ctypes.byref(outReply))
+        return self.runtimeLib.GameBot_Snapshot_Dispose(ctypes.byref(outSnapshot), ctypes.byref(outReply))
 
     def GetNumEntitiesFromSnapshot(self, outReply, snapshot, outNumEntities):
         return self.runtimeLib.GameBot_Snapshot_GetNumEntities(snapshot, ctypes.byref(outReply), ctypes.byref(outNumEntities))
