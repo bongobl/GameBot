@@ -51,10 +51,10 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_GetEntityData(HGameBotInstan
 extern "C" __declspec(dllexport) bool GameBot_Scene_RemoveEntity(HGameBotInstance instance, PlainReply* pReply, uint64_t entityId);
 extern "C" __declspec(dllexport) bool GameBot_Scene_RemoveAllEntities(HGameBotInstance instance, PlainReply* pReply);
 extern "C" __declspec(dllexport) bool GameBot_Scene_MakeSnapshot(HGameBotInstance instance, PlainReply* pReply, HSnapshot* pSnapshot, uint8_t transformSpace);
-extern "C" __declspec(dllexport) bool GameBot_Scene_CreateKeyboardEvent(HGameBotInstance instance, CreateKeyboardEventReply* pReply, const char* keysym, bool onPress);
-extern "C" __declspec(dllexport) bool GameBot_Scene_DisposeSnapshot(HSnapshot* pSnapshot, PlainReply* pReply); // TODO: rename to GameBot_Snapshot_Dispose
+extern "C" __declspec(dllexport) bool GameBot_Scene_CreateKeyboardEvent(HGameBotInstance instance, CreateKeyboardEventReply* pReply, CreateKeyboardEventParams params);
 
 // snapshot API
+extern "C" __declspec(dllexport) bool GameBot_Snapshot_Dispose(HSnapshot* pSnapshot, PlainReply* pReply);
 extern "C" __declspec(dllexport) bool GameBot_Snapshot_GetNumEntities(HSnapshot snapshot, PlainReply* pReply, uint64_t* pNumEntities);
 extern "C" __declspec(dllexport) bool GameBot_Snapshot_ReadData(
     HSnapshot snapshot, PlainReply* pReply, Transform* pCameraTransform, 

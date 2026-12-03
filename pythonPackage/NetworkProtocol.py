@@ -18,7 +18,8 @@ class Command(IntEnum):
     GetSceneSnapshot = 6
     RemoveEntity = 7
     RemoveAllEntities = 8
-    Disconnecting = 9
+    CreateKeyboardEvent = 9
+    Disconnecting = 10
 
 def receiveMessage(buffer: bytearray, connection: socket.socket, size: int) -> tuple[bool, str]:
 

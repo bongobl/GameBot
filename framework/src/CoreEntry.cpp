@@ -365,7 +365,7 @@ extern "C" __declspec(dllexport) bool scene_makeSnapshot(InstanceData instanceDa
 	return pReply->success;
 }
 
-extern "C" __declspec(dllexport) bool scene_createKeyboardEvent(InstanceData instanceData, CreateKeyboardEventReply* pReply, const char* keysym, bool onPress)
+extern "C" __declspec(dllexport) bool scene_createKeyboardEvent(InstanceData instanceData, CreateKeyboardEventReply* pReply, CreateKeyboardEventParams params)
 {
 	if (!instanceData.pCoreData) {
 		std::cerr << "Core entry scene_createKeyboardEvent(): instanceData.pCoreData was null" << std::endl;
@@ -386,6 +386,6 @@ extern "C" __declspec(dllexport) bool scene_createKeyboardEvent(InstanceData ins
 	}
 
 	EventTracker* pEventTracker = pCoreData->m_pScene->getEventTracker();
-	pEventTracker->createKeyboardEvent(pReply, keysym, onPress);
+	pEventTracker->createKeyboardEvent(pReply, params);
 	return pReply->success;
 }

@@ -510,6 +510,21 @@ class EntityQuerySpec(ctypes.Structure):
         self.entityId = ctypes.c_uint64(entityId)
         self.transformSpace = TransformSpace.LOCAL if (transformSpaceMod == "local") else TransformSpace.WORLD
 
+KeyActionModel = Literal["onPress", "onRelease"]
+
+class CreateKeyboardEventParams(ctypes.Structure):
+    _fields_ = [
+        ("keysym", ctypes.c_char * MAX_EVENT_KEY_LENGTH),
+        ("onPress", ctypes.c_bool)
+    ]
+
+    def __str__(self):
+        return f"(CreateKeyboardEventParams: keysym = {self.keysym.decode('utf-8')}, onPress = {self.onPress})"
+
+    def fromMCPArgs(self, keysym, keyActionMod):
+        self.keysym = keysym.encode('utf-8')
+        self.onPress = (keyActionMod == "onPress")
+
 # Replies ====================================================================================
 
 # Plain
@@ -721,12 +736,15 @@ class NumEntitiesReply(ctypes.Structure):
     def __str__(self):
         return f"(NumEntitiesReply: success = {self.success}, message = {self.message.decode('utf-8')}, numEntities = {self.numEntities})"
 
+class CreateKeyboardEventReplyMCPPayload(PlainReplyMCPPayload):
+    eventKey: str = Field(..., description="unique identifier for this keyboard event")
+
 class CreateKeyboardEventReply(ctypes.Structure):
     
     _fields_ = [
         ("success", ctypes.c_bool),
         ("message", ctypes.c_char * MAX_REPLY_MESSAGE_LENGTH),
-        ("eventKey", ctypes.c_char * MAX_REPLY_MESSAGE_LENGTH),
+        ("eventKey", ctypes.c_char * MAX_EVENT_KEY_LENGTH),
     ]
 
     def __init__(self, success = False, message = b"UNINITIALIZED_MESSAGE", eventKey = b"UNINITIALIZED_EVENT_KEY"):
@@ -736,6 +754,14 @@ class CreateKeyboardEventReply(ctypes.Structure):
 
     def __str__(self):
         return f"(CreateKeyboardEventReply: success = {self.success}, message = {self.message.decode('utf-8')}, eventKey = {self.eventKey.decode('utf-8')})"
+
+    def toMCPPayload(self) -> CreateKeyboardEventReplyMCPPayload:
+
+        return CreateKeyboardEventReplyMCPPayload(
+            success = self.success, 
+            message = self.message.decode('utf-8'),
+            eventKey = self.eventKey.decode('utf-8')
+        )
 
 class SceneDataReplyModel(PlainReplyMCPPayload):
     cameraTransform: TransformMCPPayload

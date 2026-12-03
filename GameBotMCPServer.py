@@ -58,7 +58,6 @@ def disconnectFromGameBotApp():
     finally:
         connToServer.close()
 
-# TODO: rename since this is now generalized to only optionally send commands (can merely act as a receiver)
 def communicateWithApp(
     command: gb.Command, 
     params, 
@@ -320,6 +319,22 @@ def removeAllEntities() -> gb.PlainReplyMCPPayload:
     """clears the world of all spawned entities"""
 
     return communicateWithApp(gb.Command.RemoveAllEntities, None, gb.PlainReply).toMCPPayload()
+
+# TODO add information on events to the doc
+@mcp.tool()
+def createKeyboardEvent(
+    keySymbol: Annotated[str, Field(description = "tcl based symbol for the key used for the event")],
+    keyAction: Annotated[gb.KeyActionModel, Field(description = "choose 'onPress' for the event to happen when the user presses the key, choose 'onRelease' for it to happen when they release the key")]
+):
+    """
+    Creates a keyboard event given a key symbol representing the key the event is for. GameBot uses TCL to handle keyboard input. Take a look at 
+    https://www.tcl-lang.org/man/tcl8.4/TkCmd/keysyms.htm for all the keysym strings.
+    """
+
+    params = gb.CreateKeyboardEventParams()
+    params.fromMCPArgs(keySymbol, keyAction)
+
+    return communicateWithApp(gb.Command.CreateKeyboardEvent, params, gb.CreateKeyboardEventReply).toMCPPayload()
 
 if __name__ == "__main__":
 

@@ -104,6 +104,10 @@ struct EntityQuerySpec {
     uint8_t transformSpace = TRANSFORM_SPACE_LOCAL;  // stores TransformSpace
 };
 
+struct CreateKeyboardEventParams {
+    char keysym[MAX_EVENT_KEY_LENGTH] = "UNINITIALIZED_EVENT_KEYSYM_STRING";
+    bool onPress = false;
+};
 // Replies
 struct PlainReply {
     bool success = false;

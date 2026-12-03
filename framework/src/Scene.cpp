@@ -228,25 +228,25 @@ void EventTracker::processFrameEvents()
 	}
 }
 
-void EventTracker::createKeyboardEvent(CreateKeyboardEventReply* pReply, const char* keysym, bool onPress)
+void EventTracker::createKeyboardEvent(CreateKeyboardEventReply* pReply, CreateKeyboardEventParams params)
 {
 	std::unique_lock<std::shared_mutex> eventMapLock(m_ActionsFromEventMutex);
 
 	std::string message = "";
 
-	std::string eventKey = (onPress ? "KeyPress-" : "KeyRelease-") + std::string(keysym);
-	Action* pAction = new Action("sample action for " + std::string(keysym) + (onPress ? " key press" : " key release"));
+	std::string eventKey = (params.onPress ? "KeyPress-" : "KeyRelease-") + std::string(params.keysym);
+	Action* pAction = new Action("sample action for " + std::string(params.keysym) + (params.onPress ? " key press" : " key release"));
 	EventTracker::ActionArrayT singleActionArray = { pAction };
 	auto [iter, wasInserted] = m_ActionsFromEvent.try_emplace(eventKey, singleActionArray);
 
 	strcpy(pReply->eventKey, eventKey.c_str());
 
 	if (!wasInserted) {
-		message = "Keyboard event for " + std::string(keysym) + " already exists, event key provided";
+		message = "Keyboard event for " + std::string(params.keysym) + " already exists, event key provided";
 	}
 
 	if (message == "") {
-		message = "Entity added successfully";
+		message = "Keyboard event for " + std::string(params.keysym) + " added successfully";
 	}
 	strcpy(pReply->message, message.c_str());
 	pReply->success = wasInserted;

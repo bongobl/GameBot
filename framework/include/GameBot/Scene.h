@@ -107,7 +107,7 @@ public:
 	std::unordered_map<Event::KeyT, ActionArrayT> m_ActionsFromEvent;
 
 	void processFrameEvents();
-	void createKeyboardEvent(CreateKeyboardEventReply* pReply, const char* keysym, bool onPress);
+	void createKeyboardEvent(CreateKeyboardEventReply* pReply, CreateKeyboardEventParams params);
 	void addRawKeyboardEventToFrameEventQueue(const char* keysym, bool isPressed);
 
 	EventTracker(const EventTracker& other) = delete;
