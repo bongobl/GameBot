@@ -389,3 +389,28 @@ extern "C" __declspec(dllexport) bool scene_createKeyboardEvent(InstanceData ins
 	pEventTracker->createKeyboardEvent(pReply, params);
 	return pReply->success;
 }
+
+extern "C" __declspec(dllexport) bool scene_deleteEvent(InstanceData instanceData, PlainReply* pReply, char* eventKey)
+{
+	if (!instanceData.pCoreData) {
+		std::cerr << "Core entry scene_deleteEvent(): instanceData.pCoreData was null" << std::endl;
+		pReply->success = false;
+		strcpy(pReply->message, "Internal failure in framework on scene_deleteEvent()");
+		return false;
+	}
+
+	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
+
+	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
+
+	if (!pCoreData->m_pScene) {
+		std::cerr << "Core entry scene_deleteEvent(): pCoreData->m_pScene was null" << std::endl;
+		pReply->success = false;
+		strcpy(pReply->message, "Internal failure in framework: calling scene_deleteEvent() on non-existent scene");
+		return false;
+	}
+
+	EventTracker* pEventTracker = pCoreData->m_pScene->getEventTracker();
+	pEventTracker->deleteEvent(pReply, eventKey);
+	return pReply->success;
+}

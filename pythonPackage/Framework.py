@@ -88,6 +88,9 @@ class Framework(ctypes.Structure):
         self.runtimeLib.GameBot_Scene_CreateKeyboardEvent.argtypes = [Framework, ctypes.POINTER(CreateKeyboardEventReply), CreateKeyboardEventParams]
         self.runtimeLib.GameBot_Scene_CreateKeyboardEvent.restype = ctypes.c_bool
 
+        self.runtimeLib.GameBot_Scene_DeleteEvent.argtypes = [Framework, ctypes.POINTER(PlainReply), ctypes.c_char_p]
+        self.runtimeLib.GameBot_Scene_DeleteEvent.restype = ctypes.c_bool
+
         # Snapshot
         self.runtimeLib.GameBot_Snapshot_Dispose.argtypes = [ctypes.POINTER(Snapshot), ctypes.POINTER(PlainReply)]
         self.runtimeLib.GameBot_Snapshot_Dispose.restype = ctypes.c_bool
@@ -156,7 +159,7 @@ class Framework(ctypes.Structure):
     def UpdateScreenSpaceCameraControlRig(self, controls):
         return self.runtimeLib.GameBot_Scene_UpdateScreenSpaceCameraControlRig(self, controls)
 
-    def RegisterKeyboardEvent(self, keysym, isPressed):
+    def OnKeyboardUsed(self, keysym, isPressed):
         return self.runtimeLib.GameBot_Scene_OnKeyboardKeyUsed(self, keysym, isPressed)
 
     def SetCameraTransform(self, outReply, transform):
@@ -183,6 +186,9 @@ class Framework(ctypes.Structure):
     def CreateKeyboardEvent(self, outReply, params):
         return self.runtimeLib.GameBot_Scene_CreateKeyboardEvent(self, ctypes.byref(outReply), params)
 
+    def DeleteEvent(self, outReply, eventKey):
+        return self.runtimeLib.GameBot_Scene_DeleteEvent(self, ctypes.byref(outReply), eventKey)
+
     # snapshot
     def MakeSnapshot(self, outReply, outSnapshot, transformSpaceIn):
         return self.runtimeLib.GameBot_Scene_MakeSnapshot(self, ctypes.byref(outReply), ctypes.byref(outSnapshot), transformSpaceIn)
@@ -195,6 +201,12 @@ class Framework(ctypes.Structure):
 
     def GetSnapshotData(self, outReply, snapshot, outCameraTransform, outCameraWidthFromHeight, outNumEntities, outEntityData):
         return self.runtimeLib.GameBot_Snapshot_ReadData(snapshot, ctypes.byref(outReply), ctypes.byref(outCameraTransform), ctypes.byref(outCameraWidthFromHeight), ctypes.byref(outNumEntities), outEntityData)
+
+    def CheckIfEventIsFromKeyboard(self, eventName) -> (bool, str):
+        
+        if eventName.startswith("KeyPress-") or eventName.startswith("KeyRelease-"):
+            return (True, eventName.split("-")[1])
+        return (False, "")
 
 class Snapshot(ctypes.Structure):
     _fields_ = [

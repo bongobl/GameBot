@@ -29,14 +29,12 @@ class Window(tk.Tk):
         
         self.canvas.bind("<MouseWheel>", self.onMouseScroll)
 
-        # register keyboard events
-        self.bind("<Key>", self.onKeyPress)
-        self.bind("<KeyRelease>", self.onKeyRelease)
-
         self.bottomFrame = tk.Frame(self, width=150)
         self.bottomFrame.pack(pady=20)
 
+        # for press deduplication (no key repeating)
         self.pressedKeys = {}
+        self.numCallbacksBound = {}
 
         # Show transforms button
         self.showTransformsButton = tk.Button(
@@ -111,13 +109,17 @@ class Window(tk.Tk):
         if self.pressedKeys.get(event.keysym, False):
             return
 
-        self.framework.RegisterKeyboardEvent(event.keysym.encode('utf-8'), True)
+        self.framework.OnKeyboardUsed(event.keysym.encode('utf-8'), True)
 
         self.pressedKeys[event.keysym] = True
 
+        print("key pressed")
+
     def onKeyRelease(self, event):
         self.pressedKeys[event.keysym]= False
-        self.framework.RegisterKeyboardEvent(event.keysym.encode('utf-8'), False)
+        self.framework.OnKeyboardUsed(event.keysym.encode('utf-8'), False)
+
+        print("key released")
 
     def onMouseButtonReleased(self, event):
         self.mouseButtons[event.num] = False
@@ -176,6 +178,30 @@ class Window(tk.Tk):
                 self.framework.UpdateRenderConfig()
                 break
 
+    def manageKeyboardCallback(self, keysym, areEnabling) -> (bool, str):
+        
+        try:
+            if areEnabling:
+                # bind both press and release so press-deduplication system works
+                self.bind(f"<KeyPress-{keysym}>", self.onKeyPress)
+                self.bind(f"<KeyRelease-{keysym}>", self.onKeyRelease)
+                
+                currNumCallbacks = self.numCallbacksBound.get(keysym, 0)
+                self.numCallbacksBound[keysym] = currNumCallbacks + 1
+            else:
+                self.numCallbacksBound[keysym] -= 1
+                self.numCallbacksBound[keysym] =  max(self.numCallbacksBound[keysym], 0)
+
+                if self.numCallbacksBound[keysym] == 0:
+                    self.unbind(f"<KeyPress-{keysym}>")
+                    self.unbind(f"<KeyRelease-{keysym}>")
+                
+
+        except tk.TclError as e:
+            return (False, f"Keyboard TCL error: {e}")
+
+        return (True, "")
+   
 
     def on_window_close(self):
     

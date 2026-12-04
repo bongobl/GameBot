@@ -258,10 +258,53 @@ def runNetworkService():
                             print(f"Creating keyboard event: {params}")
 
                             reply = gb.CreateKeyboardEventReply()
-                            framework.CreateKeyboardEvent(reply, params)
+
+                            # try registering key callback with UI
+                            success, message = window.manageKeyboardCallback(params.keysym.decode('utf-8'), True)
+
+                            # if it fails (unrecognized keysym, report failure to client
+                            if not success:
+                                reply.success = False
+                                reply.message = message.encode('utf-8')
+
+                            # else call into framework
+                            else:
+                                framework.CreateKeyboardEvent(reply, params)
+                                # if framework call did not succeed, we must unregister the key callback
+                                if not reply.success:
+                                    success, message = window.manageKeyboardCallback(params.keysym.decode('utf-8'), False)
+                            
 
                             if not sendReplyToApp(reply):
                                 break;
+
+                        case gb.Command.DeleteEvent:
+
+                            EventKeyT = ctypes.c_char * gb.MAX_EVENT_KEY_LENGTH
+                            status, errorMessage = gb.receiveMessage(buffer = paramsBuffer, connection = connToClient, size = ctypes.sizeof(EventKeyT))
+                            if not status:
+                                # print error message and return to listening state
+                                print(errorMessage)
+                                break
+
+                            eventKey = EventKeyT.from_buffer_copy(paramsBuffer)
+
+                            print(f"Receiving deletion for {eventKey.value.decode('utf-8')}")
+
+                            reply = gb.PlainReply()
+                            framework.DeleteEvent(reply, eventKey)
+
+                            # if unbinding succeeded in framework, also check if we need to unregister the keyboard callback
+                            if reply.success:
+                                isKeyboardEvent, keysym = framework.CheckIfEventIsFromKeyboard(eventKey.value.decode('utf-8'))
+                                if isKeyboardEvent:
+                                    print(f"Keysym is: {keysym}")
+                                    window.manageKeyboardCallback(keysym, False)
+
+                            
+                            if not sendReplyToApp(reply):
+                                break;
+
                         case gb.Command.Disconnecting:
                             
                             print(f"Client at {clientAddr} gracefully disconnected\n\n")

@@ -33,6 +33,7 @@ typedef bool (*PfnCore_Scene_RemoveAllEntities)(InstanceData, PlainReply*);
 typedef bool (*PfnCore_Scene_MakeSnapshot)(InstanceData, PlainReply*, SnapshotData*, uint8_t);
 
 typedef bool (*PfnCore_Scene_CreateKeyboardEvent)(InstanceData, CreateKeyboardEventReply*, CreateKeyboardEventParams);
+typedef bool (*PfnCore_Scene_DeleteEvent)(InstanceData, PlainReply*, char*);
 
 
 
@@ -61,6 +62,7 @@ struct InstanceData
     PfnCore_Scene_MakeSnapshot pfnCore_Scene_MakeSnapshot;
 
     PfnCore_Scene_CreateKeyboardEvent pfnCore_Scene_CreateKeyboardEvent;
+    PfnCore_Scene_DeleteEvent pfnCore_Scene_DeleteEvent;
 
     void* pCoreData;
 };

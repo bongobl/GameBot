@@ -254,13 +254,45 @@ void EventTracker::createKeyboardEvent(CreateKeyboardEventReply* pReply, CreateK
 
 void EventTracker::addRawKeyboardEventToFrameEventQueue(const char* keysym, bool isPressed)
 {
-	std::unique_lock<std::mutex> renderConfigLock(m_FrameEventQueueMutex);
+	std::unique_lock<std::mutex> eventQueueLock(m_FrameEventQueueMutex);
 
 	// convert raw UI event keysym into Event
 	Event keyEvent = { .m_KeyStr = (isPressed ? "KeyPress-" : "KeyRelease-") + std::string(keysym) };
 
 	//std::cout << keyEvent.m_KeyStr << std::endl;
 	m_FrameEventQueue.push(keyEvent);
+}
+
+void EventTracker::deleteEvent(PlainReply* pReply, const char* eventKey)
+{
+	std::unique_lock<std::shared_mutex> renderConfigLock(m_ActionsFromEventMutex);
+
+	std::string message = "";
+	auto iter = m_ActionsFromEvent.find(std::string(eventKey));
+	
+	if (iter == m_ActionsFromEvent.end()) {
+		message = "Event with key " + std::string(eventKey) + " not found";
+		strcpy(pReply->message, message.c_str());
+		pReply->success = false;
+		return;
+	}
+
+	// delete actions associated with event
+	const EventTracker::ActionArrayT& actions = iter->second;
+
+	std::cout << "---" << std::endl;
+	for (int i = 0; i < actions.size(); ++i) {
+		Action* pCurrAction = actions.at(i);
+		pCurrAction->execute();
+	}
+
+	// delete event itself
+	m_ActionsFromEvent.erase(iter);
+	if (message == "") {
+		message = "Event with key " + std::string(eventKey) + " successfully removed";
+	}
+	strcpy(pReply->message, message.c_str());
+	pReply->success = true;
 }
 ///////////////////////////////////////////////////////////////////
 Scene::Scene(int64_t windowHandle, RenderConfig renderConfig) :

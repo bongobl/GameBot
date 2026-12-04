@@ -336,6 +336,18 @@ def createKeyboardEvent(
 
     return communicateWithApp(gb.Command.CreateKeyboardEvent, params, gb.CreateKeyboardEventReply).toMCPPayload()
 
-if __name__ == "__main__":
+@mcp.tool()
+def deleteEvent(
+    eventKey: Annotated[str, Field(description = "unique event key for event to delete")],
+):
 
+    """
+    Delete an event given its unique event key
+    """
+    EventKeyT = ctypes.c_char * gb.MAX_EVENT_KEY_LENGTH
+    eventKeyRaw = EventKeyT()
+    eventKeyRaw.value = eventKey.encode('utf-8')
+    return communicateWithApp(gb.Command.DeleteEvent, eventKeyRaw, gb.PlainReply).toMCPPayload()
+
+if __name__ == "__main__":
     mcp.run()
