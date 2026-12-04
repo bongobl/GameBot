@@ -109,6 +109,7 @@ public:
 	void processFrameEvents();
 	void createKeyboardEvent(CreateKeyboardEventReply* pReply, CreateKeyboardEventParams params);
 	void addRawKeyboardEventToFrameEventQueue(const char* keysym, bool isPressed);
+	void deleteEvent(PlainReply* pReply, const char* eventKey);
 
 	EventTracker(const EventTracker& other) = delete;
 	EventTracker operator=(const EventTracker& other) = delete;

@@ -28,3 +28,4 @@ extern "C" __declspec(dllexport) bool scene_removeAllEntities(InstanceData insta
 extern "C" __declspec(dllexport) bool scene_makeSnapshot(InstanceData instanceData, PlainReply* pReply, SnapshotData* pSnapshot, uint8_t transformSpace);
 
 extern "C" __declspec(dllexport) bool scene_createKeyboardEvent(InstanceData instanceData, CreateKeyboardEventReply* pReply, CreateKeyboardEventParams params);
+extern "C" __declspec(dllexport) bool scene_deleteEvent(InstanceData instanceData, PlainReply* pReply, char* eventKey);

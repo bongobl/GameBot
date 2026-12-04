@@ -162,6 +162,13 @@ extern "C" __declspec(dllexport) bool GameBot_Instance_Intialize(HGameBotInstanc
         return false;
     }
 
+    PfnCore_Scene_DeleteEvent pfnCore_Scene_DeleteEvent = (PfnCore_Scene_DeleteEvent)GetProcAddress(hDll, "scene_deleteEvent");
+
+    if (pfnCore_Scene_DeleteEvent == NULL) {
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_deleteEvent could not load\n");
+        FreeLibrary(hDll);
+        return false;
+    }
 
     pInstance->pData = (InstanceData*)malloc(sizeof(InstanceData));
     InstanceData* pInstanceData = (InstanceData*)pInstance->pData;
@@ -189,6 +196,7 @@ extern "C" __declspec(dllexport) bool GameBot_Instance_Intialize(HGameBotInstanc
         .pfnCore_Scene_MakeSnapshot = pfnCore_Scene_MakeSnapshot,
 
         .pfnCore_Scene_CreateKeyboardEvent = pfnCore_Scene_CreateKeyboardEvent,
+        .pfnCore_Scene_DeleteEvent = pfnCore_Scene_DeleteEvent,
     };
 
     // initialize core
@@ -425,6 +433,19 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_CreateKeyboardEvent(HGameBot
 
     InstanceData* pInstanceData = (InstanceData*)instance.pData;
     return pInstanceData->pfnCore_Scene_CreateKeyboardEvent(*pInstanceData, pReply, params);
+}
+
+extern "C" __declspec(dllexport) bool GameBot_Scene_DeleteEvent(HGameBotInstance instance, PlainReply* pReply, char* eventKey)
+{
+    if (!instance.pData) {
+        fprintf(stderr, "GameBot_Scene_DeleteEvent: instance.pData was null\n");
+        pReply->success = false;
+        strcpy(pReply->message, "App did not call GameBot_Scene_DeleteEvent() from its underlying framework correctly");
+        return false;
+    }
+
+    InstanceData* pInstanceData = (InstanceData*)instance.pData;
+    return pInstanceData->pfnCore_Scene_DeleteEvent(*pInstanceData, pReply, eventKey);
 }
 
 // snapshot API

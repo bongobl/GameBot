@@ -7,14 +7,35 @@ def runShapesLatticeTest():
     gameBotFramework = window.framework
 
     keyboardEventCreationReply = gb.CreateKeyboardEventReply()
+
+    window.manageKeyboardCallback("u", True)
     gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"u", onPress=True))
+    window.manageKeyboardCallback("u", True)
     gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"u", onPress=False))
+
+    window.manageKeyboardCallback("Up", True)
     gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"Up", onPress=True))
+
+    window.manageKeyboardCallback("Down", True)
     gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"Down", onPress=True))
+
+    window.manageKeyboardCallback("Left", True)
     gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"Left", onPress=True))
+
+    
+    window.manageKeyboardCallback("Right", True)
     gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"Right", onPress=True))
-    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"Right", onPress=True))
+
+    window.manageKeyboardCallback("Right", True)
+    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"Right", onPress=False))
+
     print(keyboardEventCreationReply)
+
+    plainReply = gb.PlainReply()
+    gameBotFramework.DeleteEvent(plainReply, b"KeyPress-Right")
+    window.manageKeyboardCallback("Right", False)
+    gameBotFramework.DeleteEvent(plainReply, b"KeyRelease-Right")
+    window.manageKeyboardCallback("Right", False)
 
     input("Press Enter")
 
@@ -50,7 +71,6 @@ def runShapesLatticeTest():
             ):
                 print(f"GameBot framework: {addEntityReply.message.decode('utf-8')}")
     
-    plainReply = gb.PlainReply();
     entityDataReply = gb.EntityDataReply()
     input("Press Enter")
     if gameBotFramework.GetEntityData(entityDataReply, gb.EntityQuerySpec(entityId=26)):
