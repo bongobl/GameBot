@@ -3,6 +3,18 @@
 #include <windows.h>
 #include <iostream>
 
+static std::string mouseStringFromButtonNumber(int buttonNumber) {
+	switch (buttonNumber) {
+	case 1: return "left";
+	case 2: return "middle";
+	case 3: return "right";
+	default:
+		std::cerr << "mouseStringFromButtonNumber(): Unrecognized button number: " << buttonNumber << std::endl;
+		exit(1);
+		return "<Unrecognized>";
+	}
+}
+
 Camera::Camera() : 
 	m_WorldFromCamera({ .position = { .x = 0, .y = 0 }, .orientation = 0, .scale = Camera::StartingScale }),
 	m_widthFromHeight(0)
@@ -235,7 +247,7 @@ void EventTracker::createUIEvent(UIEventCreationReply* pReply, UIEventCreationPa
 	std::string message = "";
 
 	std::string deviceStr = params.isMouse ? "Mouse" : "Keyboard";
-	std::string uiElemStr = params.isMouse ? std::to_string(params.buttonNum) : std::string(params.keysym);
+	std::string uiElemStr = params.isMouse ? mouseStringFromButtonNumber(params.buttonNum) : std::string(params.keysym);
 
 	std::string eventKey;
 	Action* pAction = nullptr;
@@ -254,13 +266,25 @@ void EventTracker::createUIEvent(UIEventCreationReply* pReply, UIEventCreationPa
 
 	strcpy(pReply->eventKey, eventKey.c_str());
 
-	if (!wasInserted) {
-		message = deviceStr + " event for " + uiElemStr + " already exists, event key provided";
-	}
+	if (params.isMouse) {
+		if (!wasInserted) {
+			message = "Mouse event for " + uiElemStr + (params.onPress ? " button press" : " button release") + " already exists, event key provided";
+		}
 
-	if (message == "") {
-		message = deviceStr + " event for " + uiElemStr + " added successfully";
+		if (message == "") {
+			message = "Mouse event for " + uiElemStr + (params.onPress ? " button press" : " button release") + " added successfully";
+		}
 	}
+	else {
+		if (!wasInserted) {
+			message = "Keyboard event for '" + uiElemStr + "'" + (params.onPress ? " key press" : " key release") + " already exists, event key provided";
+		}
+
+		if (message == "") {
+			message = "Keyboard event for '" + uiElemStr + "'" + (params.onPress ? " key press" : " key release") + " added successfully";
+		}
+	}
+	
 	strcpy(pReply->message, message.c_str());
 	pReply->success = wasInserted;
 }
@@ -274,14 +298,10 @@ void EventTracker::onUIEvent(UIEventData uiEventData)
 	// convert raw UI event into Event
 	if (uiEventData.isMouse) {
 
-		keyEvent =  { 
-			.m_KeyStr = (uiEventData.isPressed ? "MouseButtonPress-" : "MouseButtonRelease-") + std::to_string(uiEventData.buttonNum),
-			.m_Type = EventType::Mouse,
-		};
+		keyEvent =  {.m_KeyStr = (uiEventData.isPressed ? "MouseButtonPress-" : "MouseButtonRelease-") + mouseStringFromButtonNumber(uiEventData.buttonNum) };
 	}
 	else {
-		keyEvent = { .m_KeyStr = (uiEventData.isPressed ? "KeyPress-" : "KeyRelease-") + std::string(uiEventData.keysym),
-					.m_Type = EventType::Keyboard };
+		keyEvent = { .m_KeyStr = (uiEventData.isPressed ? "KeyPress-" : "KeyRelease-") + std::string(uiEventData.keysym) };
 	}
 	
 

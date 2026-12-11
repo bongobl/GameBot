@@ -86,11 +86,6 @@ struct Action {
 	}
 };
 
-enum class EventType {
-	Undefined = 0,
-	Keyboard = 1,
-	Mouse = 2
-};
 struct MouseEventData {
 	Vec2 screenPosition;
 };
@@ -98,7 +93,6 @@ struct MouseEventData {
 struct Event {
 	using KeyT = std::string;
 	KeyT m_KeyStr;
-	EventType m_Type;
 };
 
 class EventTracker {

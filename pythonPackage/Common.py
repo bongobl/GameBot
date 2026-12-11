@@ -511,6 +511,7 @@ class EntityQuerySpec(ctypes.Structure):
         self.transformSpace = TransformSpace.LOCAL if (transformSpaceMod == "local") else TransformSpace.WORLD
 
 UIActionModel = Literal["onPress", "onRelease"]
+MouseButtonModel = Literal["left", "middle", "right"]
 
 class UIEventCreationParams(ctypes.Structure):
     _fields_ = [
@@ -529,9 +530,17 @@ class UIEventCreationParams(ctypes.Structure):
     def __str__(self):
         return f"(UIEventCreationParams: isMouse = {self.isMouse}, buttonNum = {self.buttonNum}, keysym = {self.keysym.decode('utf-8')}, onPress = {self.onPress})"
 
-    def fromMCPArgs(self, isMouse = False, buttonNum = -1, keysymStr = "UNINITIALIZED_EVENT_KEYSYM_STRING", uiActionMod = "onRelease"):
+    def fromMCPArgs(self, isMouse = False, mouseButtonMod = "left", keysymStr = "UNINITIALIZED_EVENT_KEYSYM_STRING", uiActionMod = "onRelease"):
         self.isMouse = isMouse
-        self.buttonNum = buttonNum
+
+        match mouseButtonMod:
+            case "left":
+                self.buttonNum = 1
+            case "middle":
+                self.buttonNum = 2
+            case "right":
+                self.buttonNum = 3
+        
         self.keysym = keysymStr.encode('utf-8')
         self.onPress = (uiActionMod == "onPress")
 

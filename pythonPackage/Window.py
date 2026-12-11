@@ -23,9 +23,8 @@ class Window(tk.Tk):
         self.mouseScrollDelta = 0
 
         # register mouse events
-        for i in range(1,4):
-            self.canvas.bind(f"<Button-{i}>", self.onMouseButtonPressed)
-            self.canvas.bind(f"<ButtonRelease-{i}>", self.onMouseButtonReleased)
+        self.canvas.bind(f"<Button>", self.onMouseButtonPressed)
+        self.canvas.bind(f"<ButtonRelease>", self.onMouseButtonReleased)
         
         self.canvas.bind("<MouseWheel>", self.onMouseScroll)
 

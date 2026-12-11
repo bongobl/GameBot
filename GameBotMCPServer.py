@@ -323,7 +323,7 @@ def removeAllEntities() -> gb.PlainReplyMCPPayload:
 # TODO add information on events to the doc
 @mcp.tool()
 def createKeyboardEvent(
-    keySymbol: Annotated[str, Field(description = "tcl based symbol for the key used for the event")],
+    keySymbol: Annotated[str, Field(description = "tcl based symbol for the key for which to create the event")],
     keyAction: Annotated[gb.UIActionModel, Field(description = "choose 'onPress' for the event to happen when the user presses the key, choose 'onRelease' for it to happen when they release the key")]
 ):
     """
@@ -337,8 +337,8 @@ def createKeyboardEvent(
     return communicateWithApp(gb.Command.CreateUIEvent, params, gb.UIEventCreationReply).toMCPPayload()
 
 @mcp.tool()
-def createMouseEvent(
-    mouseButtonNumber: Annotated[int, Field(description = "1=left, 2=middle, 3=right")],
+def createMouseEvent0(
+    mouseButton: Annotated[gb.MouseButtonModel, Field(description = "which mouse button for which to create the event")],
     keyAction: Annotated[gb.UIActionModel, Field(description = "choose 'onPress' for the event to happen when the user presses the button, choose 'onRelease' for it to happen when they release the button")]
 ):
     """
@@ -346,7 +346,7 @@ def createMouseEvent(
     """
 
     params = gb.UIEventCreationParams()
-    params.fromMCPArgs(isMouse = True, buttonNum = mouseButtonNumber, uiActionMod = keyAction)
+    params.fromMCPArgs(isMouse = True, mouseButtonMod = mouseButton, uiActionMod = keyAction)
 
     return communicateWithApp(gb.Command.CreateUIEvent, params, gb.UIEventCreationReply).toMCPPayload()
 
