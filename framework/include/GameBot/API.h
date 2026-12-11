@@ -28,6 +28,16 @@ struct RenderConfig {
     bool showTransforms;
 };
 
+struct UIFrameData {
+    Vec2 mouseScreenPosition = { 0,0 };
+};
+struct UIEventData {
+    bool isMouse = false;
+    int buttonNum = -1;
+    char* keysym = nullptr;
+    bool isPressed = false;
+};
+
 // instance
 extern "C" __declspec(dllexport) bool GameBot_Instance_Intialize(HGameBotInstance* pInstance);
 extern "C" __declspec(dllexport) bool GameBot_Instance_Dispose(HGameBotInstance* pInstance);
@@ -38,8 +48,8 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_Dispose(HGameBotInstance ins
 extern "C" __declspec(dllexport) bool GameBot_Scene_UpdateFrame(HGameBotInstance instance, float deltaTime);
 extern "C" __declspec(dllexport) bool GameBot_Scene_IsSelfManagedRenderWindowOpen(HGameBotInstance instance);
 extern "C" __declspec(dllexport) bool GameBot_Scene_UpdateRenderConfig(HGameBotInstance instance, RenderConfig renderConfig);
-extern "C" __declspec(dllexport) bool GameBot_Scene_UpdateScreenSpaceCameraControlRig(HGameBotInstance instance, ScreenSpaceControls controls);
-extern "C" __declspec(dllexport) bool GameBot_Scene_OnKeyboardKeyUsed(HGameBotInstance instance, char* keysym, bool isPressed);
+extern "C" __declspec(dllexport) bool GameBot_Scene_OnUIFrame(HGameBotInstance instance, UIFrameData frameData, ScreenSpaceControls controls);
+extern "C" __declspec(dllexport) bool GameBot_Scene_OnUIEvent(HGameBotInstance instance, UIEventData uiEventData);
 
 
 // scene API
@@ -51,7 +61,7 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_GetEntityData(HGameBotInstan
 extern "C" __declspec(dllexport) bool GameBot_Scene_RemoveEntity(HGameBotInstance instance, PlainReply* pReply, uint64_t entityId);
 extern "C" __declspec(dllexport) bool GameBot_Scene_RemoveAllEntities(HGameBotInstance instance, PlainReply* pReply);
 extern "C" __declspec(dllexport) bool GameBot_Scene_MakeSnapshot(HGameBotInstance instance, PlainReply* pReply, HSnapshot* pSnapshot, uint8_t transformSpace);
-extern "C" __declspec(dllexport) bool GameBot_Scene_CreateKeyboardEvent(HGameBotInstance instance, CreateKeyboardEventReply* pReply, CreateKeyboardEventParams params);
+extern "C" __declspec(dllexport) bool GameBot_Scene_CreateUIEvent(HGameBotInstance instance, UIEventCreationReply* pReply, UIEventCreationParams params);
 extern "C" __declspec(dllexport) bool GameBot_Scene_DeleteEvent(HGameBotInstance instance, PlainReply* pReply, char* eventKey);
 
 // snapshot API

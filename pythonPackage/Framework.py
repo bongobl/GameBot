@@ -18,6 +18,32 @@ class RenderConfig(ctypes.Structure):
         self.gridViewMode = GridViewMode.BACKGROUND
         self.showTransforms = False
 
+class UIFrameData(ctypes.Structure):
+
+    _fields_ = [
+        ("mouseScreenPosition", Vec2),
+    ]
+
+    def __init__(self, mouseScreenPosition = Vec2(0,0)):
+        self.mouseScreenPosition = mouseScreenPosition
+
+class UIEventData(ctypes.Structure):
+
+    _fields_ = [
+        ("isMouse", ctypes.c_bool),
+        ("buttonNum", ctypes.c_int),
+        ("keysym", ctypes.c_char_p),
+        ("isPressed", ctypes.c_bool),
+    ]
+
+    def __init__(self, isMouse = False, buttonNum = -1, keysym = None, isPressed = False, mouseScreenPosition = Vec2(0,0)):
+        self.isMouse = isMouse
+        self.buttonNum = buttonNum
+        self.keysym = keysym
+        self.isPressed = isPressed
+        self.mouseScreenPosition = mouseScreenPosition
+
+
 class Framework(ctypes.Structure):
     _fields_ = [
         ("pData", ctypes.c_void_p),
@@ -54,11 +80,11 @@ class Framework(ctypes.Structure):
         self.runtimeLib.GameBot_Scene_UpdateRenderConfig.argtypes = [Framework, RenderConfig]
         self.runtimeLib.GameBot_Scene_UpdateRenderConfig.restype = ctypes.c_bool
 
-        self.runtimeLib.GameBot_Scene_UpdateScreenSpaceCameraControlRig.argtypes = [Framework, ScreenSpaceControls]
-        self.runtimeLib.GameBot_Scene_UpdateScreenSpaceCameraControlRig.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_OnUIFrame.argtypes = [Framework, UIFrameData, ScreenSpaceControls]
+        self.runtimeLib.GameBot_Scene_OnUIFrame.restype = ctypes.c_bool
 
-        self.runtimeLib.GameBot_Scene_OnKeyboardKeyUsed.argtypes = [Framework, ctypes.c_char_p, ctypes.c_bool]
-        self.runtimeLib.GameBot_Scene_OnKeyboardKeyUsed.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_OnUIEvent.argtypes = [Framework, UIEventData]
+        self.runtimeLib.GameBot_Scene_OnUIEvent.restype = ctypes.c_bool
 
         # Scene API
         self.runtimeLib.GameBot_Scene_SetCameraTransform.argtypes = [Framework, ctypes.POINTER(PlainReply), Transform]
@@ -85,8 +111,8 @@ class Framework(ctypes.Structure):
         self.runtimeLib.GameBot_Scene_MakeSnapshot.argtypes = [Framework, ctypes.POINTER(PlainReply), ctypes.POINTER(Snapshot), c_uint8]
         self.runtimeLib.GameBot_Scene_MakeSnapshot.restype = ctypes.c_bool
 
-        self.runtimeLib.GameBot_Scene_CreateKeyboardEvent.argtypes = [Framework, ctypes.POINTER(CreateKeyboardEventReply), CreateKeyboardEventParams]
-        self.runtimeLib.GameBot_Scene_CreateKeyboardEvent.restype = ctypes.c_bool
+        self.runtimeLib.GameBot_Scene_CreateUIEvent.argtypes = [Framework, ctypes.POINTER(UIEventCreationReply), UIEventCreationParams]
+        self.runtimeLib.GameBot_Scene_CreateUIEvent.restype = ctypes.c_bool
 
         self.runtimeLib.GameBot_Scene_DeleteEvent.argtypes = [Framework, ctypes.POINTER(PlainReply), ctypes.c_char_p]
         self.runtimeLib.GameBot_Scene_DeleteEvent.restype = ctypes.c_bool
@@ -156,11 +182,11 @@ class Framework(ctypes.Structure):
     def UpdateRenderConfig(self):
         return self.runtimeLib.GameBot_Scene_UpdateRenderConfig(self, self.renderConfig)
 
-    def UpdateScreenSpaceCameraControlRig(self, controls):
-        return self.runtimeLib.GameBot_Scene_UpdateScreenSpaceCameraControlRig(self, controls)
+    def OnUIFrame(self, frameData, controls):
+        return self.runtimeLib.GameBot_Scene_OnUIFrame(self, frameData, controls)
 
-    def OnKeyboardUsed(self, keysym, isPressed):
-        return self.runtimeLib.GameBot_Scene_OnKeyboardKeyUsed(self, keysym, isPressed)
+    def OnUIEvent(self, uiEventData):
+        return self.runtimeLib.GameBot_Scene_OnUIEvent(self, uiEventData)
 
     def SetCameraTransform(self, outReply, transform):
         return self.runtimeLib.GameBot_Scene_SetCameraTransform(self, ctypes.byref(outReply), transform)
@@ -183,8 +209,8 @@ class Framework(ctypes.Structure):
     def RemoveAllEntities(self, outReply):
         return self.runtimeLib.GameBot_Scene_RemoveAllEntities(self, ctypes.byref(outReply))
 
-    def CreateKeyboardEvent(self, outReply, params):
-        return self.runtimeLib.GameBot_Scene_CreateKeyboardEvent(self, ctypes.byref(outReply), params)
+    def CreateUIEvent(self, outReply, params):
+        return self.runtimeLib.GameBot_Scene_CreateUIEvent(self, ctypes.byref(outReply), params)
 
     def DeleteEvent(self, outReply, eventKey):
         return self.runtimeLib.GameBot_Scene_DeleteEvent(self, ctypes.byref(outReply), eventKey)

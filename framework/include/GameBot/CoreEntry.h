@@ -14,8 +14,8 @@ extern "C" __declspec(dllexport) bool scene_dispose(InstanceData instanceData);
 extern "C" __declspec(dllexport) bool scene_updateFrame(InstanceData instanceData, float deltaTime);
 extern "C" __declspec(dllexport) bool scene_isSelfManagedRenderWindowOpen(InstanceData instanceData);
 extern "C" __declspec(dllexport) bool scene_updateRenderConfig(InstanceData instanceData, RenderConfig renderConfig);
-extern "C" __declspec(dllexport) bool scene_updateScreenSpaceCameraControlRig(InstanceData instanceData, ScreenSpaceControls controls);
-extern "C" __declspec(dllexport) bool scene_onKeyboardKeyUsed(InstanceData instanceData, char* keysym, bool isPressed);
+extern "C" __declspec(dllexport) bool scene_onUIFrame(InstanceData instanceData, UIFrameData frameData, ScreenSpaceControls controls);
+extern "C" __declspec(dllexport) bool scene_onUIEvent(InstanceData instanceData, UIEventData uiEventData);
 
 // scene API
 extern "C" __declspec(dllexport) bool scene_setCameraTransform(InstanceData instanceData, PlainReply* pReply, Transform transform);
@@ -27,5 +27,5 @@ extern "C" __declspec(dllexport) bool scene_removeEntity(InstanceData instanceDa
 extern "C" __declspec(dllexport) bool scene_removeAllEntities(InstanceData instanceData, PlainReply* pReply);
 extern "C" __declspec(dllexport) bool scene_makeSnapshot(InstanceData instanceData, PlainReply* pReply, SnapshotData* pSnapshot, uint8_t transformSpace);
 
-extern "C" __declspec(dllexport) bool scene_createKeyboardEvent(InstanceData instanceData, CreateKeyboardEventReply* pReply, CreateKeyboardEventParams params);
+extern "C" __declspec(dllexport) bool scene_createUIEvent(InstanceData instanceData, UIEventCreationReply* pReply, UIEventCreationParams params);
 extern "C" __declspec(dllexport) bool scene_deleteEvent(InstanceData instanceData, PlainReply* pReply, char* eventKey);

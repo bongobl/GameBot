@@ -31,6 +31,10 @@ namespace sf {
 		return sf::Vector2f(vector.x, vector.y);
 	}
 
+	inline Vec2 toCore(sf::Vector2f vector) {
+		return { .x = vector.x, .y = vector.y };
+	}
+
 	inline sf::Transform fromCore(FrameworkTransform transform) {
 		return sf::Transform()
 			.translate(sf::fromCore(transform.position))

@@ -6,28 +6,31 @@ def runShapesLatticeTest():
 
     gameBotFramework = window.framework
 
-    keyboardEventCreationReply = gb.CreateKeyboardEventReply()
+    keyboardEventCreationReply = gb.UIEventCreationReply()
 
     window.manageKeyboardCallback("u", True)
-    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"u", onPress=True))
+    gameBotFramework.CreateUIEvent(keyboardEventCreationReply, gb.UIEventCreationParams(keysym=b"u", onPress=True))
     window.manageKeyboardCallback("u", True)
-    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"u", onPress=False))
+    gameBotFramework.CreateUIEvent(keyboardEventCreationReply, gb.UIEventCreationParams(keysym=b"u", onPress=False))
 
     window.manageKeyboardCallback("Up", True)
-    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"Up", onPress=True))
+    gameBotFramework.CreateUIEvent(keyboardEventCreationReply, gb.UIEventCreationParams(keysym=b"Up", onPress=True))
 
     window.manageKeyboardCallback("Down", True)
-    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"Down", onPress=True))
+    gameBotFramework.CreateUIEvent(keyboardEventCreationReply, gb.UIEventCreationParams(keysym=b"Down", onPress=True))
 
     window.manageKeyboardCallback("Left", True)
-    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"Left", onPress=True))
+    gameBotFramework.CreateUIEvent(keyboardEventCreationReply, gb.UIEventCreationParams(keysym=b"Left", onPress=True))
 
     
     window.manageKeyboardCallback("Right", True)
-    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"Right", onPress=True))
+    gameBotFramework.CreateUIEvent(keyboardEventCreationReply, gb.UIEventCreationParams(keysym=b"Right", onPress=True))
 
     window.manageKeyboardCallback("Right", True)
-    gameBotFramework.CreateKeyboardEvent(keyboardEventCreationReply, gb.CreateKeyboardEventParams(keysym=b"Right", onPress=False))
+    gameBotFramework.CreateUIEvent(keyboardEventCreationReply, gb.UIEventCreationParams(keysym=b"Right", onPress=False))
+
+    gameBotFramework.CreateUIEvent(keyboardEventCreationReply, gb.UIEventCreationParams(isMouse = True, buttonNum=1, onPress=True))
+    gameBotFramework.CreateUIEvent(keyboardEventCreationReply, gb.UIEventCreationParams(isMouse = True, buttonNum=3, onPress=False))
 
     print(keyboardEventCreationReply)
 
@@ -221,7 +224,7 @@ if __name__ == "__main__":
 
     ttt = gb.Transform()
     # create UI
-    window = gb.Window(name = "Framework Test App", windowSize="960x740")    
+    window = gb.Window(name = "Framework Test App", windowSize="1920x1480")    
     
     testThread = threading.Thread(target = runShapesLatticeTest)
     testThread.start()

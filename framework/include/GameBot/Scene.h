@@ -85,11 +85,20 @@ struct Action {
 		std::cout << "Executing " << m_SampleBehaviorProse << std::endl;
 	}
 };
+
+enum class EventType {
+	Undefined = 0,
+	Keyboard = 1,
+	Mouse = 2
+};
+struct MouseEventData {
+	Vec2 screenPosition;
+};
+
 struct Event {
 	using KeyT = std::string;
 	KeyT m_KeyStr;
-
-	// Add union of various specific event metadata structs here if needed (key presses don't need them)
+	EventType m_Type;
 };
 
 class EventTracker {
@@ -107,8 +116,8 @@ public:
 	std::unordered_map<Event::KeyT, ActionArrayT> m_ActionsFromEvent;
 
 	void processFrameEvents();
-	void createKeyboardEvent(CreateKeyboardEventReply* pReply, CreateKeyboardEventParams params);
-	void addRawKeyboardEventToFrameEventQueue(const char* keysym, bool isPressed);
+	void createUIEvent(UIEventCreationReply* pReply, UIEventCreationParams params);
+	void onUIEvent(UIEventData uiEvent);
 	void deleteEvent(PlainReply* pReply, const char* eventKey);
 
 	EventTracker(const EventTracker& other) = delete;
@@ -123,14 +132,17 @@ class Scene {
 
 	sf::RenderWindow* m_pWindow = nullptr;
 	sf::Vector2f windowInitialExtents = sf::Vector2f(0, 0);
-
+	sf::Transform m_sfScreenFromHomog;
 	sf::Vector2i mousePosition;
+
+	UIFrameData m_UIFrameData;
 
 	GridView m_GridView;
 
 	EntityList m_EntityList;
 	Camera m_Camera;
 	EventTracker m_EventTracker;
+	
 
 public:
 
@@ -142,6 +154,8 @@ public:
 	void updateState(float deltaTime);
 	void render();
 	void updateRenderConfig(RenderConfig renderConfig);
+
+	void updateUIFrameData(UIFrameData frameData);
 	void updateScreenSpaceCameraControlRig(ScreenSpaceControls controls);
 
 	EntityList* getEntityList();

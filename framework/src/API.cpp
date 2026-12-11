@@ -74,18 +74,18 @@ extern "C" __declspec(dllexport) bool GameBot_Instance_Intialize(HGameBotInstanc
         return false;
     }
 
-    PfnCore_Scene_UpdateScreenSpaceCameraControlRig pfnCore_Scene_UpdateScreenSpaceCameraControlRig = (PfnCore_Scene_UpdateScreenSpaceCameraControlRig)GetProcAddress(hDll, "scene_updateScreenSpaceCameraControlRig");
+    PfnCore_Scene_OnUIFrame pfnCore_Scene_OnUIFrame = (PfnCore_Scene_OnUIFrame)GetProcAddress(hDll, "scene_onUIFrame");
 
-    if (pfnCore_Scene_UpdateScreenSpaceCameraControlRig == NULL) {
-        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_updateScreenSpaceCameraControlRig could not load\n");
+    if (pfnCore_Scene_OnUIFrame == NULL) {
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_onUIFrame could not load\n");
         FreeLibrary(hDll);
         return false;
     }
 
-    PfnCore_OnKeyboardKeyUsed pfnCore_Scene_OnKeyboardKeyUsed = (PfnCore_OnKeyboardKeyUsed)GetProcAddress(hDll, "scene_onKeyboardKeyUsed");
+    PfnCore_OnUIEvent pfnCore_OnUIEvent = (PfnCore_OnUIEvent)GetProcAddress(hDll, "scene_onUIEvent");
 
-    if (pfnCore_Scene_OnKeyboardKeyUsed == NULL) {
-        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_onKeyboardKeyUsed could not load\n");
+    if (pfnCore_OnUIEvent == NULL) {
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_onUIEvent could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -154,10 +154,10 @@ extern "C" __declspec(dllexport) bool GameBot_Instance_Intialize(HGameBotInstanc
         return false;
     }
 
-    PfnCore_Scene_CreateKeyboardEvent pfnCore_Scene_CreateKeyboardEvent = (PfnCore_Scene_CreateKeyboardEvent)GetProcAddress(hDll, "scene_createKeyboardEvent");
+    PfnCore_Scene_CreateUIEvent pfnCore_Scene_CreateUIEvent = (PfnCore_Scene_CreateUIEvent)GetProcAddress(hDll, "scene_createUIEvent");
 
-    if (pfnCore_Scene_CreateKeyboardEvent == NULL) {
-        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_createKeyboardEvent could not load\n");
+    if (pfnCore_Scene_CreateUIEvent == NULL) {
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_createUIEvent could not load\n");
         FreeLibrary(hDll);
         return false;
     }
@@ -183,8 +183,8 @@ extern "C" __declspec(dllexport) bool GameBot_Instance_Intialize(HGameBotInstanc
         .pfnCore_Scene_UpdateFrame = pfnCore_Scene_UpdateFrame,
         .pfnCore_Scene_IsSelfManagedRenderWindowOpen = pfnCore_Scene_IsSelfManagedRenderWindowOpen,
         .pfnCore_Scene_UpdateRenderConfig = pfnCore_Scene_UpdateRenderConfig,
-        .pfnCore_Scene_UpdateScreenSpaceCameraControlRig = pfnCore_Scene_UpdateScreenSpaceCameraControlRig,
-        .pfnCore_Scene_OnKeyboardKeyUsed = pfnCore_Scene_OnKeyboardKeyUsed,
+        .pfnCore_Scene_OnUIFrame = pfnCore_Scene_OnUIFrame,
+        .pfnCore_OnUIEvent = pfnCore_OnUIEvent,
 
         .pfnCore_Scene_SetCameraTransform = pfnCore_Scene_SetCameraTransform,
         .pfnCore_Scene_GetCameraTransform = pfnCore_Scene_GetCameraTransform,
@@ -195,7 +195,7 @@ extern "C" __declspec(dllexport) bool GameBot_Instance_Intialize(HGameBotInstanc
         .pfnCore_Scene_RemoveAllEntities = pfnCore_Scene_removeAllEntities,
         .pfnCore_Scene_MakeSnapshot = pfnCore_Scene_MakeSnapshot,
 
-        .pfnCore_Scene_CreateKeyboardEvent = pfnCore_Scene_CreateKeyboardEvent,
+        .pfnCore_Scene_CreateUIEvent = pfnCore_Scene_CreateUIEvent,
         .pfnCore_Scene_DeleteEvent = pfnCore_Scene_DeleteEvent,
     };
 
@@ -280,26 +280,26 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_UpdateRenderConfig(HGameBotI
     return pInstanceData->pfnCore_Scene_UpdateRenderConfig(*pInstanceData, renderConfig);
 }
 
-extern "C" __declspec(dllexport) bool GameBot_Scene_UpdateScreenSpaceCameraControlRig(HGameBotInstance instance, ScreenSpaceControls controls)
+extern "C" __declspec(dllexport) bool GameBot_Scene_OnUIFrame(HGameBotInstance instance, UIFrameData frameData, ScreenSpaceControls controls)
 {
     if (!instance.pData) {
-        fprintf(stderr, "GameBot_Scene_UpdateScreenSpaceCameraControlRig: instance.pData was null\n");
+        fprintf(stderr, "GameBot_Scene_OnUIFrame: instance.pData was null\n");
         return false;
     }
 
     InstanceData* pInstanceData = (InstanceData*)instance.pData;
-    return pInstanceData->pfnCore_Scene_UpdateScreenSpaceCameraControlRig(*pInstanceData, controls);
+    return pInstanceData->pfnCore_Scene_OnUIFrame(*pInstanceData, frameData, controls);
 }
 
-extern "C" __declspec(dllexport) bool GameBot_Scene_OnKeyboardKeyUsed(HGameBotInstance instance, char* keysym, bool isPressed)
+extern "C" __declspec(dllexport) bool GameBot_Scene_OnUIEvent(HGameBotInstance instance, UIEventData uiEventData)
 {
     if (!instance.pData) {
-        fprintf(stderr, "GameBot_Scene_UpdateScreenSpaceCameraControlRig: instance.pData was null\n");
+        fprintf(stderr, "GameBot_Scene_OnUIFrame: instance.pData was null\n");
         return false;
     }
 
     InstanceData* pInstanceData = (InstanceData*)instance.pData;
-    return pInstanceData->pfnCore_Scene_OnKeyboardKeyUsed(*pInstanceData, keysym, isPressed);
+    return pInstanceData->pfnCore_OnUIEvent(*pInstanceData, uiEventData);
 }
 extern "C" __declspec(dllexport) bool GameBot_Scene_SetCameraTransform(HGameBotInstance instance, PlainReply* pReply, Transform transform)
 {
@@ -422,7 +422,7 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_MakeSnapshot(HGameBotInstanc
     return result;
 }
 
-extern "C" __declspec(dllexport) bool GameBot_Scene_CreateKeyboardEvent(HGameBotInstance instance, CreateKeyboardEventReply* pReply, CreateKeyboardEventParams params)
+extern "C" __declspec(dllexport) bool GameBot_Scene_CreateUIEvent(HGameBotInstance instance, UIEventCreationReply* pReply, UIEventCreationParams params)
 {
     if (!instance.pData) {
         fprintf(stderr, "GameBot_Scene_RemoveAllEntities: instance.pData was null\n");
@@ -430,9 +430,9 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_CreateKeyboardEvent(HGameBot
         strcpy(pReply->message, "App did not call GameBot_Scene_RemoveAllEntities() from its underlying framework correctly");
         return false;
     }
-
+    
     InstanceData* pInstanceData = (InstanceData*)instance.pData;
-    return pInstanceData->pfnCore_Scene_CreateKeyboardEvent(*pInstanceData, pReply, params);
+    return pInstanceData->pfnCore_Scene_CreateUIEvent(*pInstanceData, pReply, params);
 }
 
 extern "C" __declspec(dllexport) bool GameBot_Scene_DeleteEvent(HGameBotInstance instance, PlainReply* pReply, char* eventKey)

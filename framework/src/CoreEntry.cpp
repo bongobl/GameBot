@@ -121,10 +121,10 @@ extern "C" __declspec(dllexport) bool scene_updateRenderConfig(InstanceData inst
 	return true;
 }
 
-extern "C" __declspec(dllexport) bool scene_updateScreenSpaceCameraControlRig(InstanceData instanceData, ScreenSpaceControls controls)
+extern "C" __declspec(dllexport) bool scene_onUIFrame(InstanceData instanceData, UIFrameData frameData, ScreenSpaceControls controls)
 {
 	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_updateScreenSpaceCameraControlRig(): instanceData.pCoreData was null" << std::endl;
+		std::cerr << "Core entry scene_onUIFrame(): instanceData.pCoreData was null" << std::endl;
 		return false;
 	}
 
@@ -133,19 +133,20 @@ extern "C" __declspec(dllexport) bool scene_updateScreenSpaceCameraControlRig(In
 	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
 
 	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_updateScreenSpaceCameraControlRig(): pCoreData->m_pScene was null" << std::endl;
+		std::cerr << "Core entry scene_onUIFrame(): pCoreData->m_pScene was null" << std::endl;
 		return false;
 	}
 
+	pCoreData->m_pScene->updateUIFrameData(frameData);
 	pCoreData->m_pScene->updateScreenSpaceCameraControlRig(controls);
 	return true;
 }
 
-extern "C" __declspec(dllexport) bool scene_onKeyboardKeyUsed(InstanceData instanceData, char* keysym, bool isPressed)
+extern "C" __declspec(dllexport) bool scene_onUIEvent(InstanceData instanceData, UIEventData uiEventData)
 {
 
 	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_onKeyboardKeyUsed(): instanceData.pCoreData was null" << std::endl;
+		std::cerr << "Core entry scene_onUIEvent(): instanceData.pCoreData was null" << std::endl;
 		return false;
 	}
 
@@ -154,12 +155,12 @@ extern "C" __declspec(dllexport) bool scene_onKeyboardKeyUsed(InstanceData insta
 	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
 
 	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_onKeyboardKeyUsed(): pCoreData->m_pScene was null" << std::endl;
+		std::cerr << "Core entry scene_onUIEvent(): pCoreData->m_pScene was null" << std::endl;
 		return false;
 	}
 
 	EventTracker* pEventTracker = pCoreData->m_pScene->getEventTracker();
-	pEventTracker->addRawKeyboardEventToFrameEventQueue(keysym, isPressed);
+	pEventTracker->onUIEvent(uiEventData);
 	return true;
 }
 
@@ -365,12 +366,12 @@ extern "C" __declspec(dllexport) bool scene_makeSnapshot(InstanceData instanceDa
 	return pReply->success;
 }
 
-extern "C" __declspec(dllexport) bool scene_createKeyboardEvent(InstanceData instanceData, CreateKeyboardEventReply* pReply, CreateKeyboardEventParams params)
+extern "C" __declspec(dllexport) bool scene_createUIEvent(InstanceData instanceData, UIEventCreationReply* pReply, UIEventCreationParams params)
 {
 	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_createKeyboardEvent(): instanceData.pCoreData was null" << std::endl;
+		std::cerr << "Core entry scene_createUIEvent(): instanceData.pCoreData was null" << std::endl;
 		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework on scene_createKeyboardEvent()");
+		strcpy(pReply->message, "Internal failure in framework on scene_createUIEvent()");
 		return false;
 	}
 
@@ -379,14 +380,14 @@ extern "C" __declspec(dllexport) bool scene_createKeyboardEvent(InstanceData ins
 	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
 
 	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_createKeyboardEvent(): pCoreData->m_pScene was null" << std::endl;
+		std::cerr << "Core entry scene_createUIEvent(): pCoreData->m_pScene was null" << std::endl;
 		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework: calling scene_createKeyboardEvent() on non-existent scene");
+		strcpy(pReply->message, "Internal failure in framework: calling scene_createUIEvent() on non-existent scene");
 		return false;
 	}
 
 	EventTracker* pEventTracker = pCoreData->m_pScene->getEventTracker();
-	pEventTracker->createKeyboardEvent(pReply, params);
+	pEventTracker->createUIEvent(pReply, params);
 	return pReply->success;
 }
 

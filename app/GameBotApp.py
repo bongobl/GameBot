@@ -246,21 +246,21 @@ def runNetworkService():
                             if not sendReplyToApp(reply):
                                 break;
 
-                        case gb.Command.CreateKeyboardEvent:
+                        case gb.Command.CreateUIEvent:
 
-                            status, errorMessage = gb.receiveMessage(buffer = paramsBuffer, connection = connToClient, size = ctypes.sizeof(gb.CreateKeyboardEventParams))
+                            status, errorMessage = gb.receiveMessage(buffer = paramsBuffer, connection = connToClient, size = ctypes.sizeof(gb.UIEventCreationParams))
                             if not status:
                                 # print error message and return to listening state
                                 print(errorMessage)
                                 break
                             
-                            params = gb.CreateKeyboardEventParams.from_buffer_copy(paramsBuffer)
+                            params = gb.UIEventCreationParams.from_buffer_copy(paramsBuffer)
                             print(f"Creating keyboard event: {params}")
 
-                            reply = gb.CreateKeyboardEventReply()
+                            reply = gb.UIEventCreationReply()
 
                             # try registering key callback with UI
-                            success, message = window.manageKeyboardCallback(params.keysym.decode('utf-8'), True)
+                            success, message = (True, "") if params.isMouse else window.manageKeyboardCallback(params.keysym.decode('utf-8'), True) 
 
                             # if it fails (unrecognized keysym, report failure to client
                             if not success:
@@ -269,10 +269,10 @@ def runNetworkService():
 
                             # else call into framework
                             else:
-                                framework.CreateKeyboardEvent(reply, params)
+                                framework.CreateUIEvent(reply, params)
                                 # if framework call did not succeed, we must unregister the key callback
                                 if not reply.success:
-                                    success, message = window.manageKeyboardCallback(params.keysym.decode('utf-8'), False)
+                                    success, message = (True, "") if params.isMouse else window.manageKeyboardCallback(params.keysym.decode('utf-8'), False)
                             
 
                             if not sendReplyToApp(reply):
@@ -347,7 +347,7 @@ def sendReplyToApp(reply) -> bool:
 if __name__ == "__main__":
 
     # create UI
-    window = gb.Window(name = "GameBot", windowSize="960x740")   
+    window = gb.Window(name = "GameBot", windowSize="1920x1480")   
 
     serviceThread = threading.Thread(target = runNetworkService)
     serviceThread.start()

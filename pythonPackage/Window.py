@@ -101,7 +101,24 @@ class Window(tk.Tk):
                     scale = 13
                 )
         )
+
+        uiEventData = UIEventData(
+            isMouse = True,
+            buttonNum = event.num,
+            isPressed = True,
+        )
+        self.framework.OnUIEvent(uiEventData)
     
+    def onMouseButtonReleased(self, event):
+        self.mouseButtons[event.num] = False
+
+        uiEventData = UIEventData(
+            isMouse = True,
+            buttonNum = event.num,
+            isPressed = False,
+        )
+        self.framework.OnUIEvent(uiEventData)
+
     def onKeyPress(self, event):
         
         # map lookup returns false if value is indeed false or if key is not found which are
@@ -109,7 +126,12 @@ class Window(tk.Tk):
         if self.pressedKeys.get(event.keysym, False):
             return
 
-        self.framework.OnKeyboardUsed(event.keysym.encode('utf-8'), True)
+        uiEventData = UIEventData(
+            isMouse = False,
+            keysym = event.keysym.encode('utf-8'),
+            isPressed = True,
+        )
+        self.framework.OnUIEvent(uiEventData)
 
         self.pressedKeys[event.keysym] = True
 
@@ -117,13 +139,16 @@ class Window(tk.Tk):
 
     def onKeyRelease(self, event):
         self.pressedKeys[event.keysym]= False
-        self.framework.OnKeyboardUsed(event.keysym.encode('utf-8'), False)
+
+        uiEventData = UIEventData(
+            isMouse = False,
+            keysym = event.keysym.encode('utf-8'),
+            isPressed = False,
+        )
+
+        self.framework.OnUIEvent(uiEventData)
 
         print("key released")
-
-    def onMouseButtonReleased(self, event):
-        self.mouseButtons[event.num] = False
-
 
     def onMouseScroll(self, event):
         self.mouseScrollDelta = 1 if event.delta > 0 else -1
@@ -143,7 +168,10 @@ class Window(tk.Tk):
         deltaX, deltaY = (currX - prevX, currY - prevY)
 
         reply = PlainReply()
-        self.framework.UpdateScreenSpaceCameraControlRig(
+        self.framework.OnUIFrame(
+            UIFrameData(
+                mouseScreenPosition = Vec2(currX - self.canvas.winfo_rootx(), currY - self.canvas.winfo_rooty())
+            ),
             ScreenSpaceControls(
                 moveX = deltaX if self.mouseButtons[1] else 0,
                 moveY = deltaY if self.mouseButtons[1] else 0,

@@ -324,17 +324,31 @@ def removeAllEntities() -> gb.PlainReplyMCPPayload:
 @mcp.tool()
 def createKeyboardEvent(
     keySymbol: Annotated[str, Field(description = "tcl based symbol for the key used for the event")],
-    keyAction: Annotated[gb.KeyActionModel, Field(description = "choose 'onPress' for the event to happen when the user presses the key, choose 'onRelease' for it to happen when they release the key")]
+    keyAction: Annotated[gb.UIActionModel, Field(description = "choose 'onPress' for the event to happen when the user presses the key, choose 'onRelease' for it to happen when they release the key")]
 ):
     """
     Creates a keyboard event given a key symbol representing the key the event is for. GameBot uses TCL to handle keyboard input. Take a look at 
     https://www.tcl-lang.org/man/tcl8.4/TkCmd/keysyms.htm for all the keysym strings.
     """
 
-    params = gb.CreateKeyboardEventParams()
-    params.fromMCPArgs(keySymbol, keyAction)
+    params = gb.UIEventCreationParams()
+    params.fromMCPArgs(isMouse = False, keysymStr = keySymbol, uiActionMod = keyAction)
 
-    return communicateWithApp(gb.Command.CreateKeyboardEvent, params, gb.CreateKeyboardEventReply).toMCPPayload()
+    return communicateWithApp(gb.Command.CreateUIEvent, params, gb.UIEventCreationReply).toMCPPayload()
+
+@mcp.tool()
+def createMouseEvent(
+    mouseButtonNumber: Annotated[int, Field(description = "1=left, 2=middle, 3=right")],
+    keyAction: Annotated[gb.UIActionModel, Field(description = "choose 'onPress' for the event to happen when the user presses the button, choose 'onRelease' for it to happen when they release the button")]
+):
+    """
+    Creates a mouse button event given the number specifying which of the three buttons to create. 
+    """
+
+    params = gb.UIEventCreationParams()
+    params.fromMCPArgs(isMouse = True, buttonNum = mouseButtonNumber, uiActionMod = keyAction)
+
+    return communicateWithApp(gb.Command.CreateUIEvent, params, gb.UIEventCreationReply).toMCPPayload()
 
 @mcp.tool()
 def deleteEvent(

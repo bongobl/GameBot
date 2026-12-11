@@ -18,7 +18,7 @@ class Command(IntEnum):
     GetSceneSnapshot = 6
     RemoveEntity = 7
     RemoveAllEntities = 8
-    CreateKeyboardEvent = 9
+    CreateUIEvent = 9
     DeleteEvent = 10
     Disconnecting = 11
 

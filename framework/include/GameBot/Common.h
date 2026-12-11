@@ -104,7 +104,9 @@ struct EntityQuerySpec {
     uint8_t transformSpace = TRANSFORM_SPACE_LOCAL;  // stores TransformSpace
 };
 
-struct CreateKeyboardEventParams {
+struct UIEventCreationParams {
+    bool isMouse = false;
+    int buttonNum = -1;
     char keysym[MAX_EVENT_KEY_LENGTH] = "UNINITIALIZED_EVENT_KEYSYM_STRING";
     bool onPress = false;
 };
@@ -133,7 +135,7 @@ struct EntityDataReply {
     EntityData entityData;
 };
 
-struct CreateKeyboardEventReply {
+struct UIEventCreationReply {
     bool success = false;
     char message[MAX_REPLY_MESSAGE_LENGTH] = "UNINITIALIZED_MESSAGE";
     char eventKey[MAX_EVENT_KEY_LENGTH] = "UNINITIALIZED_EVENT_KEY";

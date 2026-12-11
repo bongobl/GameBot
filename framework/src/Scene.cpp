@@ -228,36 +228,62 @@ void EventTracker::processFrameEvents()
 	}
 }
 
-void EventTracker::createKeyboardEvent(CreateKeyboardEventReply* pReply, CreateKeyboardEventParams params)
+void EventTracker::createUIEvent(UIEventCreationReply* pReply, UIEventCreationParams params)
 {
 	std::unique_lock<std::shared_mutex> eventMapLock(m_ActionsFromEventMutex);
 
 	std::string message = "";
 
-	std::string eventKey = (params.onPress ? "KeyPress-" : "KeyRelease-") + std::string(params.keysym);
-	Action* pAction = new Action("sample action for " + std::string(params.keysym) + (params.onPress ? " key press" : " key release"));
+	std::string deviceStr = params.isMouse ? "Mouse" : "Keyboard";
+	std::string uiElemStr = params.isMouse ? std::to_string(params.buttonNum) : std::string(params.keysym);
+
+	std::string eventKey;
+	Action* pAction = nullptr;
+
+	if (params.isMouse) {
+		eventKey = (params.onPress ? "MouseButtonPress-" : "MouseButtonRelease-") + uiElemStr;
+		 pAction= new Action("sample action for mouse " + uiElemStr + (params.onPress ? " button press" : " button release"));
+	}
+	else {
+		eventKey = (params.onPress ? "KeyPress-" : "KeyRelease-") + uiElemStr;
+		pAction = new Action("sample action for " + uiElemStr + (params.onPress ? " key press" : " key release"));
+	}
+	 
 	EventTracker::ActionArrayT singleActionArray = { pAction };
 	auto [iter, wasInserted] = m_ActionsFromEvent.try_emplace(eventKey, singleActionArray);
 
 	strcpy(pReply->eventKey, eventKey.c_str());
 
 	if (!wasInserted) {
-		message = "Keyboard event for " + std::string(params.keysym) + " already exists, event key provided";
+		message = deviceStr + " event for " + uiElemStr + " already exists, event key provided";
 	}
 
 	if (message == "") {
-		message = "Keyboard event for " + std::string(params.keysym) + " added successfully";
+		message = deviceStr + " event for " + uiElemStr + " added successfully";
 	}
 	strcpy(pReply->message, message.c_str());
 	pReply->success = wasInserted;
 }
 
-void EventTracker::addRawKeyboardEventToFrameEventQueue(const char* keysym, bool isPressed)
+void EventTracker::onUIEvent(UIEventData uiEventData)
 {
 	std::unique_lock<std::mutex> eventQueueLock(m_FrameEventQueueMutex);
 
-	// convert raw UI event keysym into Event
-	Event keyEvent = { .m_KeyStr = (isPressed ? "KeyPress-" : "KeyRelease-") + std::string(keysym) };
+	Event keyEvent;
+
+	// convert raw UI event into Event
+	if (uiEventData.isMouse) {
+
+		keyEvent =  { 
+			.m_KeyStr = (uiEventData.isPressed ? "MouseButtonPress-" : "MouseButtonRelease-") + std::to_string(uiEventData.buttonNum),
+			.m_Type = EventType::Mouse,
+		};
+	}
+	else {
+		keyEvent = { .m_KeyStr = (uiEventData.isPressed ? "KeyPress-" : "KeyRelease-") + std::string(uiEventData.keysym),
+					.m_Type = EventType::Keyboard };
+	}
+	
 
 	//std::cout << keyEvent.m_KeyStr << std::endl;
 	m_FrameEventQueue.push(keyEvent);
@@ -265,7 +291,7 @@ void EventTracker::addRawKeyboardEventToFrameEventQueue(const char* keysym, bool
 
 void EventTracker::deleteEvent(PlainReply* pReply, const char* eventKey)
 {
-	std::unique_lock<std::shared_mutex> renderConfigLock(m_ActionsFromEventMutex);
+	std::unique_lock<std::shared_mutex> eventMapLock(m_ActionsFromEventMutex);
 
 	std::string message = "";
 	auto iter = m_ActionsFromEvent.find(std::string(eventKey));
@@ -283,7 +309,9 @@ void EventTracker::deleteEvent(PlainReply* pReply, const char* eventKey)
 	std::cout << "---" << std::endl;
 	for (int i = 0; i < actions.size(); ++i) {
 		Action* pCurrAction = actions.at(i);
-		pCurrAction->execute();
+		std::cout << "deleting action " << pCurrAction->m_SampleBehaviorProse << std::endl;
+		delete pCurrAction;
+		pCurrAction = nullptr;
 	}
 
 	// delete event itself
@@ -307,7 +335,7 @@ Scene::Scene(int64_t windowHandle, RenderConfig renderConfig) :
 	}
 	else {
 		m_isWindowSelfManaged = true;
-		m_pWindow = new sf::RenderWindow(sf::VideoMode({ 1920 / 2, 1480 / 2 }), "GameBot self managed window", sf::State::Windowed, settings);
+		m_pWindow = new sf::RenderWindow(sf::VideoMode({ 1920, 1480 }), "GameBot self managed window", sf::State::Windowed, settings);
 
 		m_pWindow->setKeyRepeatEnabled(false);
 	}
@@ -320,6 +348,10 @@ Scene::Scene(int64_t windowHandle, RenderConfig renderConfig) :
 
 	// read window initial size
 	windowInitialExtents = (sf::Vector2f)window.getSize();
+
+	m_sfScreenFromHomog = sf::Transform()
+		.translate(sf::Vector2f(windowInitialExtents.x / 2, windowInitialExtents.y / 2))
+		.scale(sf::Vector2f(windowInitialExtents.x / 2, -windowInitialExtents.y / 2));
 
 	// camera constants
 	m_Camera.m_widthFromHeight = (float)windowInitialExtents.x / windowInitialExtents.y;
@@ -398,8 +430,9 @@ void Scene::updateState(float deltaTime)
 			}
 		}
 
+		updateUIFrameData({ .mouseScreenPosition = sf::toCore((sf::Vector2f)mousePosition) });
 		updateScreenSpaceCameraControlRig(controls);
-	}
+	} // END is self managed window
 
 	m_Camera.updateComputedState(windowInitialExtents.y);
 
@@ -439,6 +472,15 @@ void Scene::updateRenderConfig(RenderConfig renderConfig)
 	m_RenderConfig = renderConfig;
 }
 
+void Scene::updateUIFrameData(UIFrameData frameData)
+{
+	m_UIFrameData = frameData;
+
+	// test converting screen coordinates to world coordinates
+	sf::Transform worldFromScreen = sf::fromCore(m_Camera.m_WorldFromCamera) * (m_sfScreenFromHomog * m_Camera.m_sfHomogFromCamera).getInverse();
+	sf::Vector2f worldMousePosition = worldFromScreen * sf::fromCore(m_UIFrameData.mouseScreenPosition);
+	//std::cout << "worldMousePosition: " << worldMousePosition.x << ", " << worldMousePosition.y << std::endl;
+}
 void Scene::updateScreenSpaceCameraControlRig(ScreenSpaceControls controls)
 {
 	sf::Vector2f deltaMouseScreenSpace(controls.moveX, controls.moveY);

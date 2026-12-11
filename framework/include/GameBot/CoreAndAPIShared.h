@@ -19,8 +19,8 @@ typedef bool (*PfnCore_Scene_Dispose)(InstanceData);
 typedef bool (*PfnCore_Scene_UpdateFrame)(InstanceData, float);
 typedef bool (*PfnCore_Scene_IsSelfManagedRenderWindowOpen)(InstanceData);
 typedef bool (*PfnCore_Scene_UpdateRenderConfig)(InstanceData, RenderConfig);
-typedef bool (*PfnCore_Scene_UpdateScreenSpaceCameraControlRig)(InstanceData, ScreenSpaceControls);
-typedef bool (*PfnCore_OnKeyboardKeyUsed)(InstanceData, char*, bool);
+typedef bool (*PfnCore_Scene_OnUIFrame)(InstanceData, UIFrameData, ScreenSpaceControls);
+typedef bool (*PfnCore_OnUIEvent)(InstanceData, UIEventData);
 
 // scene API
 typedef bool (*PfnCore_Scene_SetCameraTransform)(InstanceData, PlainReply*, Transform);
@@ -32,7 +32,7 @@ typedef bool (*PfnCore_Scene_RemoveEntity)(InstanceData, PlainReply*, uint16_t);
 typedef bool (*PfnCore_Scene_RemoveAllEntities)(InstanceData, PlainReply*);
 typedef bool (*PfnCore_Scene_MakeSnapshot)(InstanceData, PlainReply*, SnapshotData*, uint8_t);
 
-typedef bool (*PfnCore_Scene_CreateKeyboardEvent)(InstanceData, CreateKeyboardEventReply*, CreateKeyboardEventParams);
+typedef bool (*PfnCore_Scene_CreateUIEvent)(InstanceData, UIEventCreationReply*, UIEventCreationParams);
 typedef bool (*PfnCore_Scene_DeleteEvent)(InstanceData, PlainReply*, char*);
 
 
@@ -49,8 +49,8 @@ struct InstanceData
     PfnCore_Scene_UpdateFrame pfnCore_Scene_UpdateFrame;
     PfnCore_Scene_IsSelfManagedRenderWindowOpen pfnCore_Scene_IsSelfManagedRenderWindowOpen;
     PfnCore_Scene_UpdateRenderConfig pfnCore_Scene_UpdateRenderConfig;
-    PfnCore_Scene_UpdateScreenSpaceCameraControlRig pfnCore_Scene_UpdateScreenSpaceCameraControlRig;
-    PfnCore_OnKeyboardKeyUsed pfnCore_Scene_OnKeyboardKeyUsed;
+    PfnCore_Scene_OnUIFrame pfnCore_Scene_OnUIFrame;
+    PfnCore_OnUIEvent pfnCore_OnUIEvent;
 
     PfnCore_Scene_SetCameraTransform pfnCore_Scene_SetCameraTransform;
     PfnCore_Scene_GetCameraTransform pfnCore_Scene_GetCameraTransform;
@@ -61,7 +61,7 @@ struct InstanceData
     PfnCore_Scene_RemoveAllEntities pfnCore_Scene_RemoveAllEntities;
     PfnCore_Scene_MakeSnapshot pfnCore_Scene_MakeSnapshot;
 
-    PfnCore_Scene_CreateKeyboardEvent pfnCore_Scene_CreateKeyboardEvent;
+    PfnCore_Scene_CreateUIEvent pfnCore_Scene_CreateUIEvent;
     PfnCore_Scene_DeleteEvent pfnCore_Scene_DeleteEvent;
 
     void* pCoreData;

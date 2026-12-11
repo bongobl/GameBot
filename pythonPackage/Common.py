@@ -510,20 +510,30 @@ class EntityQuerySpec(ctypes.Structure):
         self.entityId = ctypes.c_uint64(entityId)
         self.transformSpace = TransformSpace.LOCAL if (transformSpaceMod == "local") else TransformSpace.WORLD
 
-KeyActionModel = Literal["onPress", "onRelease"]
+UIActionModel = Literal["onPress", "onRelease"]
 
-class CreateKeyboardEventParams(ctypes.Structure):
+class UIEventCreationParams(ctypes.Structure):
     _fields_ = [
+        ("isMouse", ctypes.c_bool),
+        ("buttonNum", ctypes.c_int),
         ("keysym", ctypes.c_char * MAX_EVENT_KEY_LENGTH),
         ("onPress", ctypes.c_bool)
     ]
 
-    def __str__(self):
-        return f"(CreateKeyboardEventParams: keysym = {self.keysym.decode('utf-8')}, onPress = {self.onPress})"
+    def __init__(self, isMouse = False, buttonNum = -1, keysym = b"UNINITIALIZED_EVENT_KEYSYM_STRING", onPress = False):
+        self.isMouse = isMouse
+        self.buttonNum = buttonNum
+        self.keysym = keysym
+        self.onPress = onPress
 
-    def fromMCPArgs(self, keysym, keyActionMod):
-        self.keysym = keysym.encode('utf-8')
-        self.onPress = (keyActionMod == "onPress")
+    def __str__(self):
+        return f"(UIEventCreationParams: isMouse = {self.isMouse}, buttonNum = {self.buttonNum}, keysym = {self.keysym.decode('utf-8')}, onPress = {self.onPress})"
+
+    def fromMCPArgs(self, isMouse = False, buttonNum = -1, keysymStr = "UNINITIALIZED_EVENT_KEYSYM_STRING", uiActionMod = "onRelease"):
+        self.isMouse = isMouse
+        self.buttonNum = buttonNum
+        self.keysym = keysymStr.encode('utf-8')
+        self.onPress = (uiActionMod == "onPress")
 
 # Replies ====================================================================================
 
@@ -736,10 +746,10 @@ class NumEntitiesReply(ctypes.Structure):
     def __str__(self):
         return f"(NumEntitiesReply: success = {self.success}, message = {self.message.decode('utf-8')}, numEntities = {self.numEntities})"
 
-class CreateKeyboardEventReplyMCPPayload(PlainReplyMCPPayload):
+class UIEventCreationReplyMCPPayload(PlainReplyMCPPayload):
     eventKey: str = Field(..., description="unique identifier for this keyboard event")
 
-class CreateKeyboardEventReply(ctypes.Structure):
+class UIEventCreationReply(ctypes.Structure):
     
     _fields_ = [
         ("success", ctypes.c_bool),
@@ -753,11 +763,11 @@ class CreateKeyboardEventReply(ctypes.Structure):
         self.eventKey = eventKey
 
     def __str__(self):
-        return f"(CreateKeyboardEventReply: success = {self.success}, message = {self.message.decode('utf-8')}, eventKey = {self.eventKey.decode('utf-8')})"
+        return f"(UIEventCreationReply: success = {self.success}, message = {self.message.decode('utf-8')}, eventKey = {self.eventKey.decode('utf-8')})"
 
-    def toMCPPayload(self) -> CreateKeyboardEventReplyMCPPayload:
+    def toMCPPayload(self) -> UIEventCreationReplyMCPPayload:
 
-        return CreateKeyboardEventReplyMCPPayload(
+        return UIEventCreationReplyMCPPayload(
             success = self.success, 
             message = self.message.decode('utf-8'),
             eventKey = self.eventKey.decode('utf-8')
