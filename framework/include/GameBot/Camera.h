@@ -1,5 +1,5 @@
 #pragma once
-#include <SFML/Graphics.hpp>
+#include <GameBot/CoreCommon.h>
 #include <GameBot/CoreAndAPIShared.h>
 #include <shared_mutex>
 

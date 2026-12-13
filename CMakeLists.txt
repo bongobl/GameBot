@@ -46,6 +46,7 @@ set(CORE_HEADER_FILES
 )
 
 set(CORE_SRC_FILES
+	"${FRAMEWORK_SRC_DIR}/CoreCommon.cpp"
 	"${FRAMEWORK_SRC_DIR}/CoreEntry.cpp"
     "${FRAMEWORK_SRC_DIR}/Entity.cpp"
     "${FRAMEWORK_SRC_DIR}/Camera.cpp"
