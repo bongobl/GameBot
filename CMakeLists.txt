@@ -41,12 +41,14 @@ set(CORE_HEADER_FILES
     "${FRAMEWORK_INCLUDE_DIR}/GameBot/Common.h"
     "${FRAMEWORK_INCLUDE_DIR}/GameBot/CoreAndAPIShared.h"
     "${FRAMEWORK_INCLUDE_DIR}/GameBot/Entity.h"
+    "${FRAMEWORK_INCLUDE_DIR}/GameBot/Camera.h"
     "${FRAMEWORK_INCLUDE_DIR}/GameBot/Scene.h"
 )
 
 set(CORE_SRC_FILES
 	"${FRAMEWORK_SRC_DIR}/CoreEntry.cpp"
     "${FRAMEWORK_SRC_DIR}/Entity.cpp"
+    "${FRAMEWORK_SRC_DIR}/Camera.cpp"
     "${FRAMEWORK_SRC_DIR}/Scene.cpp"
 )
 

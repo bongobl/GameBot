@@ -23,7 +23,7 @@ struct EntityGeometry : public sf::VertexArray {
 	};
 };
 
-// Note: Must mirror API level EntityType
+// Note: Must mirror API level EntityType for correct typecasting)
 enum class Core_Internal_EntityType
 {
 	Undefined = ENTITY_TYPE_UNDEFINED,
@@ -32,6 +32,7 @@ enum class Core_Internal_EntityType
 	Rectangle = ENTITY_TYPE_RECTANGLE,
 	Triangle = ENTITY_TYPE_TRIANGLE
 };
+
 struct Entity {
 
 	using Type = Core_Internal_EntityType;

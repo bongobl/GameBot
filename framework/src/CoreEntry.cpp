@@ -159,7 +159,7 @@ extern "C" __declspec(dllexport) bool scene_onUIEvent(InstanceData instanceData,
 		return false;
 	}
 
-	EventTracker* pEventTracker = pCoreData->m_pScene->getEventTracker();
+	EventManager* pEventTracker = pCoreData->m_pScene->getEventManager();
 	pEventTracker->onUIEvent(uiEventData);
 	return true;
 }
@@ -386,7 +386,7 @@ extern "C" __declspec(dllexport) bool scene_createUIEvent(InstanceData instanceD
 		return false;
 	}
 
-	EventTracker* pEventTracker = pCoreData->m_pScene->getEventTracker();
+	EventManager* pEventTracker = pCoreData->m_pScene->getEventManager();
 	pEventTracker->createUIEvent(pReply, params);
 	return pReply->success;
 }
@@ -411,7 +411,7 @@ extern "C" __declspec(dllexport) bool scene_deleteEvent(InstanceData instanceDat
 		return false;
 	}
 
-	EventTracker* pEventTracker = pCoreData->m_pScene->getEventTracker();
+	EventManager* pEventTracker = pCoreData->m_pScene->getEventManager();
 	pEventTracker->deleteEvent(pReply, eventKey);
 	return pReply->success;
 }
