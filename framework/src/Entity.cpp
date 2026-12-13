@@ -555,7 +555,7 @@ void EntityList::draw(sf::RenderWindow& window, const Camera& camera, const Rend
 	}
 }
 
-void EntityList::deleteAllEntities() 
+void EntityList::deleteAllEntities()
 {
 	std::unique_lock<std::shared_mutex> lock(m_EntityIterFromIdMutex);
 	deleteEntity(&m_RootEntity);
@@ -614,7 +614,6 @@ void EntityList::API_addEntity(AddEntityReply* pReply, EntityData params)
 
 void EntityList::API_removeEntity(PlainReply* pReply, uint64_t entityId)
 {
-
 	std::unique_lock<std::shared_mutex> lock(m_EntityIterFromIdMutex);
 
 	// tentatively set success string
@@ -643,6 +642,13 @@ void EntityList::API_removeEntity(PlainReply* pReply, uint64_t entityId)
 	strcpy(pReply->message, message.c_str());
 }
 
+void EntityList::API_removeAllEntities(PlainReply* pReply)
+{
+	deleteAllEntities();
+
+	pReply->success = true;
+	strcpy(pReply->message, "All entities removed successfully");
+}
 void EntityList::API_getEntityData(EntityDataReply* pReply, EntityQuerySpec querySpec)
 {
 	std::shared_lock<std::shared_mutex> mapLock(m_EntityIterFromIdMutex);

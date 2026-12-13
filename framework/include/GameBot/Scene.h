@@ -89,6 +89,10 @@ public:
 
 	Scene(int64_t windowHandle, RenderConfig renderConfig);
 	~Scene();
+
+	Scene(const Scene& other) = delete;
+	Scene& operator=(const Scene& other) = delete;
+
 	bool isSelfManagedRenderWindowOpen() const;
 
 	// Scene lifecycle

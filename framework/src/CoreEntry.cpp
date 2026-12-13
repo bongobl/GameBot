@@ -2,6 +2,7 @@
 #include <GameBot/CoreEntry.h>
 #include <GameBot/Scene.h>
 #include <algorithm>
+#include <type_traits>
 
 extern "C" __declspec(dllexport) bool instance_initialize(InstanceData* pInstanceData)
 {
@@ -61,357 +62,208 @@ extern "C" __declspec(dllexport) bool scene_dispose(InstanceData instanceData)
 	return true;
 }
 
-extern "C" __declspec(dllexport) bool scene_updateFrame(InstanceData instanceData, float deltaTime)
+template<typename ReplyT>
+Scene* openSceneForEditing(InstanceData& instanceData, ReplyT* pReply, std::string functionName)
 {
 	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_updateFrame(): instanceData.pCoreData was null" << std::endl;
-		return false;
+		std::cerr << "Core entry function " + functionName + "(): instanceData.pCoreData was nullptr" << std::endl;
+
+		if constexpr (!std::is_null_pointer_v<ReplyT>)
+		{
+			pReply->success = false;
+			std::string failureString = "Internal failure in framework on " + functionName + "()";
+			strcpy(pReply->message, failureString.c_str());
+		}
+		return nullptr;
 	}
 
 	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
 
-	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
+	pCoreData->m_SceneMutex.lock();
 
 	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_updateFrame(): pCoreData->m_pScene was null" << std::endl;
-		return false;
-	}
+		std::cerr << "Core entry function " + functionName + "(): pCoreData->m_pScene was nullptr" << std::endl;
 
-	pCoreData->m_pScene->updateState(deltaTime);
-	pCoreData->m_pScene->render();
-	return true;
+		if constexpr (!std::is_null_pointer_v<ReplyT>)
+		{
+			pReply->success = false;
+			std::string failureString = "Internal failure in framework: calling " + functionName + "() on a non-existent scene";
+			strcpy(pReply->message, failureString.c_str());
+		}
+
+		pCoreData->m_SceneMutex.unlock();
+		return nullptr;
+	}
+	return pCoreData->m_pScene;
+}
+
+void closeSceneForEditing(InstanceData& instanceData)
+{
+	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
+	pCoreData->m_SceneMutex.unlock();
+}
+
+extern "C" __declspec(dllexport) bool scene_updateFrame(InstanceData instanceData, float deltaTime)
+{
+	if (Scene* pScene = openSceneForEditing(instanceData, (std::nullptr_t*)nullptr, std::string("scene_updateFrame")))
+	{
+		pScene->updateState(deltaTime);
+		pScene->render();
+		closeSceneForEditing(instanceData);
+		return true;
+	}
+	return false;
 }
 
 extern "C" __declspec(dllexport) bool scene_isSelfManagedRenderWindowOpen(InstanceData instanceData)
 {
-	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_isSelfManagedRenderWindowOpen(): instanceData.pCoreData was null" << std::endl;
-		return false;
+	if (Scene* pScene = openSceneForEditing(instanceData, (std::nullptr_t*)nullptr, std::string("scene_isSelfManagedRenderWindowOpen"))) {
+		bool ret = pScene->isSelfManagedRenderWindowOpen();
+		closeSceneForEditing(instanceData);
+		return ret;
 	}
-
-	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
-
-	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
-
-	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_isSelfManagedRenderWindowOpen(): pCoreData->m_pScene was null" << std::endl;
-		return false;
-	}
-	return pCoreData->m_pScene->isSelfManagedRenderWindowOpen();
-
+	return false;
 }
 
 extern "C" __declspec(dllexport) bool scene_updateRenderConfig(InstanceData instanceData, RenderConfig renderConfig)
 {
-	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_isSelfManagedRenderWindowOpen(): instanceData.pCoreData was null" << std::endl;
-		return false;
+	if (Scene* pScene = openSceneForEditing(instanceData, (std::nullptr_t*)nullptr, std::string("scene_updateRenderConfig"))) {
+		pScene->updateRenderConfig(renderConfig);
+		closeSceneForEditing(instanceData);
+		return true;
 	}
-
-	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
-
-	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
-
-	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_isSelfManagedRenderWindowOpen(): pCoreData->m_pScene was null" << std::endl;
-		return false;
-	}
-
-	pCoreData->m_pScene->updateRenderConfig(renderConfig);
-	return true;
+	
+	return false;
 }
 
 extern "C" __declspec(dllexport) bool scene_onUIFrame(InstanceData instanceData, UIFrameData frameData, ScreenSpaceControls controls)
 {
-	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_onUIFrame(): instanceData.pCoreData was null" << std::endl;
-		return false;
+	if (Scene* pScene = openSceneForEditing(instanceData, (std::nullptr_t*)nullptr, std::string("scene_onUIFrame"))) {
+		pScene->updateUIFrameData(frameData);
+		pScene->updateScreenSpaceCameraControlRig(controls);
+		closeSceneForEditing(instanceData);
+		return true;
 	}
-
-	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
-
-	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
-
-	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_onUIFrame(): pCoreData->m_pScene was null" << std::endl;
-		return false;
-	}
-
-	pCoreData->m_pScene->updateUIFrameData(frameData);
-	pCoreData->m_pScene->updateScreenSpaceCameraControlRig(controls);
-	return true;
+	
+	return false;
 }
 
 extern "C" __declspec(dllexport) bool scene_onUIEvent(InstanceData instanceData, UIEventData uiEventData)
 {
-
-	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_onUIEvent(): instanceData.pCoreData was null" << std::endl;
-		return false;
+	if (Scene* pScene = openSceneForEditing(instanceData, (std::nullptr_t*)nullptr, std::string("scene_onUIEvent"))) {
+		EventManager* pEventTracker = pScene->getEventManager();
+		pEventTracker->onUIEvent(uiEventData);
+		closeSceneForEditing(instanceData);
+		return true;
 	}
-
-	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
-
-	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
-
-	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_onUIEvent(): pCoreData->m_pScene was null" << std::endl;
-		return false;
-	}
-
-	EventManager* pEventTracker = pCoreData->m_pScene->getEventManager();
-	pEventTracker->onUIEvent(uiEventData);
-	return true;
+	
+	return false;
 }
 
 extern "C" __declspec(dllexport) bool scene_setCameraTransform(InstanceData instanceData, PlainReply* pReply, Transform transform)
 {
-	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_setCameraTransform(): instanceData.pCoreData was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework on scene_setCameraTransform()");
-		return false;
+	if (Scene* pScene = openSceneForEditing(instanceData, pReply, std::string("scene_setCameraTransform"))) {
+		Camera* pCamera = pScene->getCamera();
+		pCamera->API_setTransform(pReply, transform);
+		closeSceneForEditing(instanceData);
+		return pReply->success;
 	}
-
-	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
-
-	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
-
-	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_setCameraTransform(): pCoreData->m_pScene was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework: calling scene_setCameraTransform() on non-existent scene");
-		return false;
-	}
-
-	Camera* pCamera = pCoreData->m_pScene->getCamera();
-	pCamera->API_setTransform(pReply, transform);
-	return pReply->success;
+	return false;
 }
 
 extern "C" __declspec(dllexport) bool scene_getCameraTransform(InstanceData instanceData, TransformReply* pReply)
 {
-	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_getCameraTransform(): instanceData.pCoreData was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework on scene_getCameraTransform()");
-		return false;
+	if (Scene* pScene = openSceneForEditing(instanceData, pReply, std::string("scene_getCameraTransform"))) {
+		const Camera* pCamera = pScene->getCamera();
+		pCamera->API_getTransform(pReply);
+		closeSceneForEditing(instanceData);
+		return pReply->success;
 	}
-
-	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
-
-	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
-
-	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_getCameraTransform(): pCoreData->m_pScene was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework: calling scene_getCameraTransform() on non-existent scene");
-		return false;
-	}
-
-	const Camera* pCamera = pCoreData->m_pScene->getCamera();
-	pCamera->API_getTransform(pReply);
-	return pReply->success;
+	return false;
 }
 
 extern "C" __declspec(dllexport) bool scene_addEntity(InstanceData instanceData, AddEntityReply* pReply, EntityData params)
 {
-	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_addEntity(): instanceData.pCoreData was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework on scene_addEntity()");
-		return false;
+	if (Scene* pScene = openSceneForEditing(instanceData, pReply, std::string("scene_addEntity"))) {
+		EntityList* pEntityList = pScene->getEntityList();
+		pEntityList->API_addEntity(pReply, params);
+		closeSceneForEditing(instanceData);
+		return pReply->success;
 	}
-
-	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
-
-	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
-
-	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_addEntity(): pCoreData->m_pScene was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework: calling scene_addEntity() on non-existent scene");
-		return false;
-	}
-
-	EntityList* pEntityList = pCoreData->m_pScene->getEntityList();
-	pEntityList->API_addEntity(pReply, params);
-	return pReply->success;
+	return false;
 }
 
 extern "C" __declspec(dllexport) bool scene_modifyEntity(InstanceData instanceData, PlainReply* pReply, EntityData params)
 {
-	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_addEntity(): instanceData.pCoreData was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework on scene_addEntity()");
-		return false;
+	if (Scene* pScene = openSceneForEditing(instanceData, pReply, std::string("scene_modifyEntity"))) {
+		EntityList* pEntityList = pScene->getEntityList();
+		pEntityList->API_modifyEntity(pReply, params);
+		closeSceneForEditing(instanceData);
+		return pReply->success;
 	}
-
-	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
-
-	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
-
-	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_addEntity(): pCoreData->m_pScene was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework: calling scene_addEntity() on non-existent scene");
-		return false;
-	}
-
-	EntityList* pEntityList = pCoreData->m_pScene->getEntityList();
-	pEntityList->API_modifyEntity(pReply, params);
-	return pReply->success;
+	return false;
 }
 extern "C" __declspec(dllexport) bool scene_getEntityData(InstanceData instanceData, EntityDataReply* pReply, EntityQuerySpec querySpec)
 {
-	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_removeEntity(): instanceData.pCoreData was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework on scene_removeEntity()");
-		return false;
+	if (Scene* pScene = openSceneForEditing(instanceData, pReply, std::string("scene_getEntityData"))) {
+		EntityList* pEntityList = pScene->getEntityList();
+		pEntityList->API_getEntityData(pReply, querySpec);
+		closeSceneForEditing(instanceData);
+		return pReply->success;
 	}
-
-	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
-
-	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
-
-	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_removeEntity(): pCoreData->m_pScene was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework: calling scene_removeEntity() on non-existent scene");
-		return false;
-	}
-
-	EntityList* pEntityList = pCoreData->m_pScene->getEntityList();
-	pEntityList->API_getEntityData(pReply, querySpec);
-	return pReply->success;
+	return false;
 }
 
 extern "C" __declspec(dllexport) bool scene_removeEntity(InstanceData instanceData, PlainReply* pReply, uint64_t entityId)
 {
-	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_removeEntity(): instanceData.pCoreData was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework on scene_removeEntity()");
-		return false;
+	if (Scene* pScene = openSceneForEditing(instanceData, pReply, std::string("scene_removeEntity"))) {
+		EntityList* pEntityList = pScene->getEntityList();
+		pEntityList->API_removeEntity(pReply, entityId);
+		closeSceneForEditing(instanceData);
+		return pReply->success;
 	}
-
-	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
-
-	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
-
-	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_removeEntity(): pCoreData->m_pScene was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework: calling scene_removeEntity() on non-existent scene");
-		return false;
-	}
-
-	EntityList* pEntityList = pCoreData->m_pScene->getEntityList();
-	pEntityList->API_removeEntity(pReply, entityId);
-	return pReply->success;
+	return false;
 }
 
 extern "C" __declspec(dllexport) bool scene_removeAllEntities(InstanceData instanceData, PlainReply* pReply)
 {
-	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_removeAllEntities(): instanceData.pCoreData was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework on scene_removeAllEntities()");
-		return false;
+	if (Scene* pScene = openSceneForEditing(instanceData, pReply, std::string("scene_removeAllEntities"))) {
+		EntityList* pEntityList = pScene->getEntityList();
+		pEntityList->API_removeAllEntities(pReply);
+		closeSceneForEditing(instanceData);
+		return pReply->success;
 	}
-	
-	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
-
-	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
-
-	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_removeAllEntities(): pCoreData->m_pScene was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework: calling scene_removeAllEntities() on non-existent scene");
-		return false;
-	}
-
-	EntityList* pEntityList = pCoreData->m_pScene->getEntityList();
-	pEntityList->deleteAllEntities();
-
-	pReply->success = true;
-
-	strcpy(pReply->message, "All entities removed successfully");
-	return pReply->success = true;
+	return false;
 }
 
 extern "C" __declspec(dllexport) bool scene_makeSnapshot(InstanceData instanceData, PlainReply* pReply, SnapshotData* pSnapshot, uint8_t transformSpace)
 {
-	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_makeSnapshot(): instanceData.pCoreData was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework on scene_makeSnapshot()");
-		return false;
+	if (Scene* pScene = openSceneForEditing(instanceData, pReply, std::string("scene_makeSnapshot"))) {
+		pScene->makeSnapshot(pSnapshot, pReply, transformSpace);
+		closeSceneForEditing(instanceData);
+		return pReply->success;
 	}
-
-	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
-
-	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
-
-	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_makeSnapshot(): pCoreData->m_pScene was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework: calling scene_makeSnapshot() on non-existent scene");
-		return false;
-	}
-
-	pCoreData->m_pScene->makeSnapshot(pSnapshot, pReply, transformSpace);
-	return pReply->success;
+	return false;
 }
 
 extern "C" __declspec(dllexport) bool scene_createUIEvent(InstanceData instanceData, UIEventCreationReply* pReply, UIEventCreationParams params)
 {
-	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_createUIEvent(): instanceData.pCoreData was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework on scene_createUIEvent()");
-		return false;
+	if (Scene* pScene = openSceneForEditing(instanceData, pReply, std::string("scene_createUIEvent"))) {
+		EventManager* pEventTracker = pScene->getEventManager();
+		pEventTracker->createUIEvent(pReply, params);
+		closeSceneForEditing(instanceData);
+		return pReply->success;
 	}
-
-	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
-
-	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
-
-	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_createUIEvent(): pCoreData->m_pScene was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework: calling scene_createUIEvent() on non-existent scene");
-		return false;
-	}
-
-	EventManager* pEventTracker = pCoreData->m_pScene->getEventManager();
-	pEventTracker->createUIEvent(pReply, params);
-	return pReply->success;
+	return false;
 }
 
 extern "C" __declspec(dllexport) bool scene_deleteEvent(InstanceData instanceData, PlainReply* pReply, char* eventKey)
 {
-	if (!instanceData.pCoreData) {
-		std::cerr << "Core entry scene_deleteEvent(): instanceData.pCoreData was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework on scene_deleteEvent()");
-		return false;
+	if (Scene* pScene = openSceneForEditing(instanceData, pReply, std::string("scene_deleteEvent"))) {
+		EventManager* pEventTracker = pScene->getEventManager();
+		pEventTracker->deleteEvent(pReply, eventKey);
+		closeSceneForEditing(instanceData);
+		return pReply->success;
 	}
-
-	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
-
-	std::shared_lock<std::shared_mutex> lock(pCoreData->m_SceneMutex);
-
-	if (!pCoreData->m_pScene) {
-		std::cerr << "Core entry scene_deleteEvent(): pCoreData->m_pScene was null" << std::endl;
-		pReply->success = false;
-		strcpy(pReply->message, "Internal failure in framework: calling scene_deleteEvent() on non-existent scene");
-		return false;
-	}
-
-	EventManager* pEventTracker = pCoreData->m_pScene->getEventManager();
-	pEventTracker->deleteEvent(pReply, eventKey);
-	return pReply->success;
+	return false;
 }
