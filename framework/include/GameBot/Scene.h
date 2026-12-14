@@ -2,11 +2,10 @@
 #include <GameBot/API.h>
 #include <GameBot/Entity.h>
 #include <GameBot/Camera.h>
+#include <GameBot/Event.h>
 #include <GameBot/CoreAndAPIShared.h>
 #include <SFML/Graphics.hpp>
 #include <shared_mutex>
-#include <queue>
-#include <iostream>
 
 class GridView
 {
@@ -20,51 +19,6 @@ public:
 	void draw(sf::RenderWindow& window, const Camera& camera);
 };
 
-struct Action {
-
-	std::string m_SampleBehaviorProse;
-
-	Action(std::string sampleBehaviorProse) : m_SampleBehaviorProse(sampleBehaviorProse) {
-
-	}
-	virtual void execute() {
-
-		// TODO: will likely need a mutex here
-		std::cout << "Executing " << m_SampleBehaviorProse << std::endl;
-	}
-};
-
-struct MouseEventData {
-	Vec2 screenPosition;
-};
-
-struct Event {
-	using KeyT = std::string;
-	KeyT m_KeyStr;
-};
-
-class EventManager {
-	
-	// Queue of frame events
-	mutable std::mutex m_FrameEventQueueMutex;
-	std::queue<Event> m_FrameEventQueue;
-
-public:
-	EventManager();
-	~EventManager();
-	// Map of events to actions
-	mutable std::shared_mutex m_ActionsFromEventMutex;
-	using ActionArrayT = std::vector<Action*>;
-	std::unordered_map<Event::KeyT, ActionArrayT> m_ActionsFromEvent;
-
-	void processFrameEvents();
-	void createUIEvent(UIEventCreationReply* pReply, UIEventCreationParams params);
-	void onUIEvent(UIEventData uiEvent);
-	void deleteEvent(PlainReply* pReply, const char* eventKey);
-
-	EventManager(const EventManager& other) = delete;
-	EventManager operator=(const EventManager& other) = delete;
-};
 class Scene {
 
 	RenderConfig m_RenderConfig;
