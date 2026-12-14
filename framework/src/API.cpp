@@ -422,7 +422,7 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_MakeSnapshot(HGameBotInstanc
     return result;
 }
 
-extern "C" __declspec(dllexport) bool GameBot_Scene_CreateUIEvent(HGameBotInstance instance, UIEventCreationReply* pReply, UIEventCreationParams params)
+extern "C" __declspec(dllexport) bool GameBot_Scene_CreateUIEvent(HGameBotInstance instance, EventCreationReply* pReply, UIEventCreationParams params)
 {
     if (!instance.pData) {
         fprintf(stderr, "GameBot_Scene_RemoveAllEntities: instance.pData was null\n");
@@ -435,7 +435,7 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_CreateUIEvent(HGameBotInstan
     return pInstanceData->pfnCore_Scene_CreateUIEvent(*pInstanceData, pReply, params);
 }
 
-extern "C" __declspec(dllexport) bool GameBot_Scene_DeleteEvent(HGameBotInstance instance, PlainReply* pReply, char* eventKey)
+extern "C" __declspec(dllexport) bool GameBot_Scene_DeleteEvent(HGameBotInstance instance, PlainReply* pReply, char* eventId)
 {
     if (!instance.pData) {
         fprintf(stderr, "GameBot_Scene_DeleteEvent: instance.pData was null\n");
@@ -445,7 +445,7 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_DeleteEvent(HGameBotInstance
     }
 
     InstanceData* pInstanceData = (InstanceData*)instance.pData;
-    return pInstanceData->pfnCore_Scene_DeleteEvent(*pInstanceData, pReply, eventKey);
+    return pInstanceData->pfnCore_Scene_DeleteEvent(*pInstanceData, pReply, eventId);
 }
 
 // snapshot API

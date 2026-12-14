@@ -257,7 +257,7 @@ def runNetworkService():
                             params = gb.UIEventCreationParams.from_buffer_copy(paramsBuffer)
                             print(f"Creating keyboard event: {params}")
 
-                            reply = gb.UIEventCreationReply()
+                            reply = gb.EventCreationReply()
 
                             # try registering key callback with UI
                             success, message = (True, "") if params.isMouse else window.manageKeyboardCallback(params.keysym.decode('utf-8'), True) 
@@ -280,23 +280,23 @@ def runNetworkService():
 
                         case gb.Command.DeleteEvent:
 
-                            EventKeyT = ctypes.c_char * gb.MAX_EVENT_KEY_LENGTH
-                            status, errorMessage = gb.receiveMessage(buffer = paramsBuffer, connection = connToClient, size = ctypes.sizeof(EventKeyT))
+                            EventIdT = ctypes.c_char * gb.MAX_EVENT_IDENTIFIER_LENGTH
+                            status, errorMessage = gb.receiveMessage(buffer = paramsBuffer, connection = connToClient, size = ctypes.sizeof(EventIdT))
                             if not status:
                                 # print error message and return to listening state
                                 print(errorMessage)
                                 break
 
-                            eventKey = EventKeyT.from_buffer_copy(paramsBuffer)
+                            eventId = EventIdT.from_buffer_copy(paramsBuffer)
 
-                            print(f"Receiving deletion for {eventKey.value.decode('utf-8')}")
+                            print(f"Receiving deletion for {eventId.value.decode('utf-8')}")
 
                             reply = gb.PlainReply()
-                            framework.DeleteEvent(reply, eventKey)
+                            framework.DeleteEvent(reply, eventId)
 
                             # if unbinding succeeded in framework, also check if we need to unregister the keyboard callback
                             if reply.success:
-                                isKeyboardEvent, keysym = framework.CheckIfEventIsFromKeyboard(eventKey.value.decode('utf-8'))
+                                isKeyboardEvent, keysym = framework.CheckIfEventIsFromKeyboard(eventId.value.decode('utf-8'))
                                 if isKeyboardEvent:
                                     print(f"Keysym is: {keysym}")
                                     window.manageKeyboardCallback(keysym, False)

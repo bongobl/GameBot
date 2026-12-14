@@ -6,7 +6,7 @@ def runShapesLatticeTest():
 
     gameBotFramework = window.framework
 
-    keyboardEventCreationReply = gb.UIEventCreationReply()
+    keyboardEventCreationReply = gb.EventCreationReply()
 
     window.manageKeyboardCallback("u", True)
     gameBotFramework.CreateUIEvent(keyboardEventCreationReply, gb.UIEventCreationParams(keysym=b"u", onPress=True))

@@ -32,7 +32,7 @@ typedef bool (*PfnCore_Scene_RemoveEntity)(InstanceData, PlainReply*, uint16_t);
 typedef bool (*PfnCore_Scene_RemoveAllEntities)(InstanceData, PlainReply*);
 typedef bool (*PfnCore_Scene_MakeSnapshot)(InstanceData, PlainReply*, SnapshotData*, uint8_t);
 
-typedef bool (*PfnCore_Scene_CreateUIEvent)(InstanceData, UIEventCreationReply*, UIEventCreationParams);
+typedef bool (*PfnCore_Scene_CreateUIEvent)(InstanceData, EventCreationReply*, UIEventCreationParams);
 typedef bool (*PfnCore_Scene_DeleteEvent)(InstanceData, PlainReply*, char*);
 
 

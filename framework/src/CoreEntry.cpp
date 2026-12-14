@@ -246,7 +246,7 @@ extern "C" __declspec(dllexport) bool scene_makeSnapshot(InstanceData instanceDa
 	return false;
 }
 
-extern "C" __declspec(dllexport) bool scene_createUIEvent(InstanceData instanceData, UIEventCreationReply* pReply, UIEventCreationParams params)
+extern "C" __declspec(dllexport) bool scene_createUIEvent(InstanceData instanceData, EventCreationReply* pReply, UIEventCreationParams params)
 {
 	if (Scene* pScene = openSceneForEditing(instanceData, pReply, std::string("scene_createUIEvent"))) {
 		EventManager* pEventTracker = pScene->getEventManager();
@@ -257,11 +257,11 @@ extern "C" __declspec(dllexport) bool scene_createUIEvent(InstanceData instanceD
 	return false;
 }
 
-extern "C" __declspec(dllexport) bool scene_deleteEvent(InstanceData instanceData, PlainReply* pReply, char* eventKey)
+extern "C" __declspec(dllexport) bool scene_deleteEvent(InstanceData instanceData, PlainReply* pReply, char* eventId)
 {
 	if (Scene* pScene = openSceneForEditing(instanceData, pReply, std::string("scene_deleteEvent"))) {
 		EventManager* pEventTracker = pScene->getEventManager();
-		pEventTracker->deleteEvent(pReply, eventKey);
+		pEventTracker->deleteEvent(pReply, eventId);
 		closeSceneForEditing(instanceData);
 		return pReply->success;
 	}

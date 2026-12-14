@@ -6,7 +6,8 @@ from typing import Literal, Union, Annotated, Any
 
 
 MAX_REPLY_MESSAGE_LENGTH = 512
-MAX_EVENT_KEY_LENGTH = 256
+MAX_UI_EVENT_KEYSYM_LENGTH = 128
+MAX_EVENT_IDENTIFIER_LENGTH = 256
 ROOT_ENTITY_ID = 0x0
 
 ######## Vec2 ########
@@ -517,7 +518,7 @@ class UIEventCreationParams(ctypes.Structure):
     _fields_ = [
         ("isMouse", ctypes.c_bool),
         ("buttonNum", ctypes.c_int),
-        ("keysym", ctypes.c_char * MAX_EVENT_KEY_LENGTH),
+        ("keysym", ctypes.c_char * MAX_UI_EVENT_KEYSYM_LENGTH),
         ("onPress", ctypes.c_bool)
     ]
 
@@ -755,31 +756,31 @@ class NumEntitiesReply(ctypes.Structure):
     def __str__(self):
         return f"(NumEntitiesReply: success = {self.success}, message = {self.message.decode('utf-8')}, numEntities = {self.numEntities})"
 
-class UIEventCreationReplyMCPPayload(PlainReplyMCPPayload):
-    eventKey: str = Field(..., description="unique identifier for this keyboard event")
+class EventCreationReplyMCPPayload(PlainReplyMCPPayload):
+    identifier: str = Field(..., description="unique identifier for this event")
 
-class UIEventCreationReply(ctypes.Structure):
+class EventCreationReply(ctypes.Structure):
     
     _fields_ = [
         ("success", ctypes.c_bool),
         ("message", ctypes.c_char * MAX_REPLY_MESSAGE_LENGTH),
-        ("eventKey", ctypes.c_char * MAX_EVENT_KEY_LENGTH),
+        ("identifier", ctypes.c_char * MAX_EVENT_IDENTIFIER_LENGTH),
     ]
 
-    def __init__(self, success = False, message = b"UNINITIALIZED_MESSAGE", eventKey = b"UNINITIALIZED_EVENT_KEY"):
+    def __init__(self, success = False, message = b"UNINITIALIZED_MESSAGE", identifier = b"UNINITIALIZED_EVENT_KEY"):
         self.success = success
         self.message = message
-        self.eventKey = eventKey
+        self.identifier = identifier
 
     def __str__(self):
-        return f"(UIEventCreationReply: success = {self.success}, message = {self.message.decode('utf-8')}, eventKey = {self.eventKey.decode('utf-8')})"
+        return f"(EventCreationReply: success = {self.success}, message = {self.message.decode('utf-8')}, identifier = {self.identifier.decode('utf-8')})"
 
-    def toMCPPayload(self) -> UIEventCreationReplyMCPPayload:
+    def toMCPPayload(self) -> EventCreationReplyMCPPayload:
 
-        return UIEventCreationReplyMCPPayload(
+        return EventCreationReplyMCPPayload(
             success = self.success, 
             message = self.message.decode('utf-8'),
-            eventKey = self.eventKey.decode('utf-8')
+            identifier = self.identifier.decode('utf-8')
         )
 
 class SceneDataReplyModel(PlainReplyMCPPayload):

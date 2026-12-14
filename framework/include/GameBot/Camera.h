@@ -1,6 +1,7 @@
 #pragma once
 #include <GameBot/CoreCommon.h>
 #include <GameBot/CoreAndAPIShared.h>
+#include <mutex>
 #include <shared_mutex>
 
 class Camera {

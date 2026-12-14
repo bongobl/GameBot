@@ -54,7 +54,7 @@ void EventManager::processFrameEvents()
 	while (!m_FrameEventQueue.empty()) {
 		Event currEvent = m_FrameEventQueue.front();
 
-		const auto& eventAndActionsIter = m_ActionsFromEvent.find(currEvent.m_KeyStr);
+		const auto& eventAndActionsIter = m_ActionsFromEvent.find(currEvent.m_Identifier);
 
 		if (eventAndActionsIter != m_ActionsFromEvent.end()) {
 			const EventManager::ActionArrayT& actions = eventAndActionsIter->second;
@@ -69,7 +69,7 @@ void EventManager::processFrameEvents()
 	}
 }
 
-void EventManager::createUIEvent(UIEventCreationReply* pReply, UIEventCreationParams params)
+void EventManager::createUIEvent(EventCreationReply* pReply, UIEventCreationParams params)
 {
 	std::unique_lock<std::shared_mutex> eventMapLock(m_ActionsFromEventMutex);
 
@@ -78,26 +78,26 @@ void EventManager::createUIEvent(UIEventCreationReply* pReply, UIEventCreationPa
 	std::string deviceStr = params.isMouse ? "Mouse" : "Keyboard";
 	std::string uiElemStr = params.isMouse ? mouseStringFromButtonNumber(params.buttonNum) : std::string(params.keysym);
 
-	std::string eventKey;
+	std::string identifier;
 	Action* pAction = nullptr;
 
 	if (params.isMouse) {
-		eventKey = (params.onPress ? "MouseButtonPress-" : "MouseButtonRelease-") + uiElemStr;
+		identifier = (params.onPress ? "MouseButtonPress-" : "MouseButtonRelease-") + uiElemStr;
 		pAction = new Action("sample action for mouse " + uiElemStr + (params.onPress ? " button press" : " button release"));
 	}
 	else {
-		eventKey = (params.onPress ? "KeyPress-" : "KeyRelease-") + uiElemStr;
+		identifier = (params.onPress ? "KeyPress-" : "KeyRelease-") + uiElemStr;
 		pAction = new Action("sample action for " + uiElemStr + (params.onPress ? " key press" : " key release"));
 	}
 
 	EventManager::ActionArrayT singleActionArray = { pAction };
-	auto [iter, wasInserted] = m_ActionsFromEvent.try_emplace(eventKey, singleActionArray);
+	auto [iter, wasInserted] = m_ActionsFromEvent.try_emplace(identifier, singleActionArray);
 
-	strcpy(pReply->eventKey, eventKey.c_str());
+	strcpy(pReply->identifier, identifier.c_str());
 
 	if (params.isMouse) {
 		if (!wasInserted) {
-			message = "Mouse event for " + uiElemStr + (params.onPress ? " button press" : " button release") + " already exists, event key provided";
+			message = "Mouse event for " + uiElemStr + (params.onPress ? " button press" : " button release") + " already exists, event identifier provided";
 		}
 
 		if (message == "") {
@@ -106,7 +106,7 @@ void EventManager::createUIEvent(UIEventCreationReply* pReply, UIEventCreationPa
 	}
 	else {
 		if (!wasInserted) {
-			message = "Keyboard event for '" + uiElemStr + "'" + (params.onPress ? " key press" : " key release") + " already exists, event key provided";
+			message = "Keyboard event for '" + uiElemStr + "'" + (params.onPress ? " key press" : " key release") + " already exists, event identifier provided";
 		}
 
 		if (message == "") {
@@ -122,31 +122,31 @@ void EventManager::onUIEvent(UIEventData uiEventData)
 {
 	std::unique_lock<std::mutex> eventQueueLock(m_FrameEventQueueMutex);
 
-	Event keyEvent;
+	Event uiEvent;
 
 	// convert raw UI event into Event
 	if (uiEventData.isMouse) {
 
-		keyEvent = { .m_KeyStr = (uiEventData.isPressed ? "MouseButtonPress-" : "MouseButtonRelease-") + mouseStringFromButtonNumber(uiEventData.buttonNum) };
+		uiEvent = { .m_Identifier = (uiEventData.isPressed ? "MouseButtonPress-" : "MouseButtonRelease-") + mouseStringFromButtonNumber(uiEventData.buttonNum) };
 	}
 	else {
-		keyEvent = { .m_KeyStr = (uiEventData.isPressed ? "KeyPress-" : "KeyRelease-") + std::string(uiEventData.keysym) };
+		uiEvent = { .m_Identifier = (uiEventData.isPressed ? "KeyPress-" : "KeyRelease-") + std::string(uiEventData.keysym) };
 	}
 
 
-	//std::cout << keyEvent.m_KeyStr << std::endl;
-	m_FrameEventQueue.push(keyEvent);
+	//std::cout << uiEvent.m_Identifier << std::endl;
+	m_FrameEventQueue.push(uiEvent);
 }
 
-void EventManager::deleteEvent(PlainReply* pReply, const char* eventKey)
+void EventManager::deleteEvent(PlainReply* pReply, const char* eventId)
 {
 	std::unique_lock<std::shared_mutex> eventMapLock(m_ActionsFromEventMutex);
 
 	std::string message = "";
-	auto iter = m_ActionsFromEvent.find(std::string(eventKey));
+	auto iter = m_ActionsFromEvent.find(std::string(eventId));
 
 	if (iter == m_ActionsFromEvent.end()) {
-		message = "Event with key " + std::string(eventKey) + " not found";
+		message = "Event with identifier " + std::string(eventId) + " not found";
 		strcpy(pReply->message, message.c_str());
 		pReply->success = false;
 		return;
@@ -166,7 +166,7 @@ void EventManager::deleteEvent(PlainReply* pReply, const char* eventKey)
 	// delete event itself
 	m_ActionsFromEvent.erase(iter);
 	if (message == "") {
-		message = "Event with key " + std::string(eventKey) + " successfully removed";
+		message = "Event with identifier " + std::string(eventId) + " successfully removed";
 	}
 	strcpy(pReply->message, message.c_str());
 	pReply->success = true;

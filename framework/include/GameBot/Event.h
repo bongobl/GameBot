@@ -3,6 +3,8 @@
 #include <GameBot/CoreAndAPIShared.h>
 #include <shared_mutex>
 #include <queue>
+#include <mutex>
+#include <shared_mutex>
 
 struct Action {
 
@@ -13,8 +15,8 @@ struct Action {
 };
 
 struct Event {
-	using KeyT = std::string;
-	KeyT m_KeyStr;
+	using IdentifierT = std::string;
+	IdentifierT m_Identifier;
 };
 
 class EventManager {
@@ -29,12 +31,12 @@ public:
 	// Map of events to actions
 	mutable std::shared_mutex m_ActionsFromEventMutex;
 	using ActionArrayT = std::vector<Action*>;
-	std::unordered_map<Event::KeyT, ActionArrayT> m_ActionsFromEvent;
+	std::unordered_map<Event::IdentifierT, ActionArrayT> m_ActionsFromEvent;
 
 	void processFrameEvents();
-	void createUIEvent(UIEventCreationReply* pReply, UIEventCreationParams params);
+	void createUIEvent(EventCreationReply* pReply, UIEventCreationParams params);
 	void onUIEvent(UIEventData uiEvent);
-	void deleteEvent(PlainReply* pReply, const char* eventKey);
+	void deleteEvent(PlainReply* pReply, const char* eventId);
 
 	EventManager(const EventManager& other) = delete;
 	EventManager operator=(const EventManager& other) = delete;

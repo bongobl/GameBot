@@ -1,6 +1,7 @@
 #pragma once
 #define MAX_REPLY_MESSAGE_LENGTH 512
-#define MAX_EVENT_KEY_LENGTH 256
+#define MAX_UI_EVENT_KEYSYM_LENGTH 128
+#define MAX_EVENT_IDENTIFIER_LENGTH 256
 #define ROOT_ENTITY_ID 0x0
 
 #include <stdint.h>
@@ -107,7 +108,7 @@ struct EntityQuerySpec {
 struct UIEventCreationParams {
     bool isMouse = false;
     int buttonNum = -1;
-    char keysym[MAX_EVENT_KEY_LENGTH] = "UNINITIALIZED_EVENT_KEYSYM_STRING";
+    char keysym[MAX_UI_EVENT_KEYSYM_LENGTH] = "UNINITIALIZED_EVENT_KEYSYM_STRING";
     bool onPress = false;
 };
 // Replies
@@ -135,8 +136,8 @@ struct EntityDataReply {
     EntityData entityData;
 };
 
-struct UIEventCreationReply {
+struct EventCreationReply {
     bool success = false;
     char message[MAX_REPLY_MESSAGE_LENGTH] = "UNINITIALIZED_MESSAGE";
-    char eventKey[MAX_EVENT_KEY_LENGTH] = "UNINITIALIZED_EVENT_KEY";
+    char identifier[MAX_EVENT_IDENTIFIER_LENGTH] = "UNINITIALIZED_EVENT_KEY";
 };

@@ -111,7 +111,7 @@ class Framework(ctypes.Structure):
         self.runtimeLib.GameBot_Scene_MakeSnapshot.argtypes = [Framework, ctypes.POINTER(PlainReply), ctypes.POINTER(Snapshot), c_uint8]
         self.runtimeLib.GameBot_Scene_MakeSnapshot.restype = ctypes.c_bool
 
-        self.runtimeLib.GameBot_Scene_CreateUIEvent.argtypes = [Framework, ctypes.POINTER(UIEventCreationReply), UIEventCreationParams]
+        self.runtimeLib.GameBot_Scene_CreateUIEvent.argtypes = [Framework, ctypes.POINTER(EventCreationReply), UIEventCreationParams]
         self.runtimeLib.GameBot_Scene_CreateUIEvent.restype = ctypes.c_bool
 
         self.runtimeLib.GameBot_Scene_DeleteEvent.argtypes = [Framework, ctypes.POINTER(PlainReply), ctypes.c_char_p]
@@ -212,8 +212,8 @@ class Framework(ctypes.Structure):
     def CreateUIEvent(self, outReply, params):
         return self.runtimeLib.GameBot_Scene_CreateUIEvent(self, ctypes.byref(outReply), params)
 
-    def DeleteEvent(self, outReply, eventKey):
-        return self.runtimeLib.GameBot_Scene_DeleteEvent(self, ctypes.byref(outReply), eventKey)
+    def DeleteEvent(self, outReply, eventId):
+        return self.runtimeLib.GameBot_Scene_DeleteEvent(self, ctypes.byref(outReply), eventId)
 
     # snapshot
     def MakeSnapshot(self, outReply, outSnapshot, transformSpaceIn):

@@ -334,7 +334,7 @@ def createKeyboardEvent(
     params = gb.UIEventCreationParams()
     params.fromMCPArgs(isMouse = False, keysymStr = keySymbol, uiActionMod = keyAction)
 
-    return communicateWithApp(gb.Command.CreateUIEvent, params, gb.UIEventCreationReply).toMCPPayload()
+    return communicateWithApp(gb.Command.CreateUIEvent, params, gb.EventCreationReply).toMCPPayload()
 
 @mcp.tool()
 def createMouseEvent0(
@@ -348,20 +348,20 @@ def createMouseEvent0(
     params = gb.UIEventCreationParams()
     params.fromMCPArgs(isMouse = True, mouseButtonMod = mouseButton, uiActionMod = keyAction)
 
-    return communicateWithApp(gb.Command.CreateUIEvent, params, gb.UIEventCreationReply).toMCPPayload()
+    return communicateWithApp(gb.Command.CreateUIEvent, params, gb.EventCreationReply).toMCPPayload()
 
 @mcp.tool()
-def deleteEvent(
-    eventKey: Annotated[str, Field(description = "unique event key for event to delete")],
+def deleteEvent0(
+    identifier: Annotated[str, Field(description = "identifier for event to delete")],
 ):
 
     """
-    Delete an event given its unique event key
+    Delete an event given its unique identifier
     """
-    EventKeyT = ctypes.c_char * gb.MAX_EVENT_KEY_LENGTH
-    eventKeyRaw = EventKeyT()
-    eventKeyRaw.value = eventKey.encode('utf-8')
-    return communicateWithApp(gb.Command.DeleteEvent, eventKeyRaw, gb.PlainReply).toMCPPayload()
+    EventIdT = ctypes.c_char * gb.MAX_EVENT_IDENTIFIER_LENGTH
+    eventIdRaw = EventIdT()
+    eventIdRaw.value = identifier.encode('utf-8')
+    return communicateWithApp(gb.Command.DeleteEvent, eventIdRaw, gb.PlainReply).toMCPPayload()
 
 if __name__ == "__main__":
     mcp.run()
