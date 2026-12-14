@@ -29,8 +29,9 @@ class Scene {
 	sf::RenderWindow* m_pWindow = nullptr;
 	sf::Vector2f windowInitialExtents = sf::Vector2f(0, 0);
 	sf::Transform m_sfScreenFromHomog;
-	sf::Vector2i mousePosition;
+	sf::Vector2i m_selfManagedWindowMousePosition;
 
+	std::shared_mutex m_UIFrameDataMutex;
 	UIFrameData m_UIFrameData;
 
 	GridView m_GridView;
@@ -50,7 +51,7 @@ public:
 	bool isSelfManagedRenderWindowOpen() const;
 
 	// Scene lifecycle
-	void updateState(float deltaTime);
+	void stepFrame(float deltaTime);
 	void render();
 	void updateRenderConfig(RenderConfig renderConfig);
 
@@ -62,4 +63,6 @@ public:
 	EventManager* getEventManager();
 
 	void makeSnapshot(SnapshotData* pSnapshotData, PlainReply* pReply, uint8_t transformSpace);
+private:
+	void handleSelfManagedWindowUIEvents();
 };

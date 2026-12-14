@@ -100,7 +100,7 @@ Scene::Scene(int64_t windowHandle, RenderConfig renderConfig) :
 	m_Camera.m_widthFromHeight = (float)windowInitialExtents.x / windowInitialExtents.y;
 	m_Camera.m_sfHomogFromCamera = m_Camera.m_sfHomogFromCamera.scale(sf::Vector2f((float)windowInitialExtents.y / windowInitialExtents.x, 1));
 
-	mousePosition = sf::Mouse::getPosition(window);
+	m_selfManagedWindowMousePosition = sf::Mouse::getPosition(window);
 
 	// The thread that initializes this window may not be the one that renders to it
 	// deactivate OpenGL context for this thread. (in all our apps they are the same thread though)
@@ -121,66 +121,25 @@ bool Scene::isSelfManagedRenderWindowOpen() const
 	return m_pWindow->isOpen();
 }
 
-void Scene::updateState(float deltaTime)
+void Scene::stepFrame(float deltaTime)
 {
 	// activate OpenGL context for on thread (idk if we need to do this for event polling/window stuff, but leaving it here to be safe)
 	(void)m_pWindow->setActive(true);
 
-	// Update mouse tracking
-	sf::Vector2i prevFrameMousePosition = mousePosition;
-	mousePosition = sf::Mouse::getPosition(*m_pWindow);
-	sf::Vector2i deltaMouseScreenSpace = mousePosition - prevFrameMousePosition;
+	// Self managed window
+	handleSelfManagedWindowUIEvents();
 
-	// process accumulated events
+	// continuous motion states (animations/physics) go here
+	{
+		// Test just to make sure window updates every frame
+		m_EntityList.dummyUpdateShapes(deltaTime);
+	}
+
+	// process accumulated events (do this after updating continuous motion states)
 	m_EventManager.processFrameEvents();
-
-	// Scene controls for self managed windows
-	if (m_isWindowSelfManaged) {
-
-		ScreenSpaceControls controls;
-
-		while (const std::optional event = m_pWindow->pollEvent())
-		{
-			if (event->is<sf::Event::Closed>())
-				m_pWindow->close();
-
-			if (m_pWindow->hasFocus()) {
-				if (const sf::Event::MouseWheelScrolled* mouseWheelScrolled = event->getIf<sf::Event::MouseWheelScrolled>()) {
-
-					float scrollDelta = mouseWheelScrolled->delta;
-					controls.zoom = scrollDelta;
-				}
-
-				if (const sf::Event::MouseButtonPressed* MouseButtonPressed = event->getIf<sf::Event::MouseButtonPressed>()) {
-
-					if (MouseButtonPressed->button == sf::Mouse::Button::Middle) {
-						m_Camera.setTransform({ .position = Vec2(0,0), .orientation = 0, .scale = 13 });
-					}
-				}
-			}
-		}
-
-		if (m_pWindow->hasFocus()) {
-			if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
-
-				controls.moveX = deltaMouseScreenSpace.x;
-				controls.moveY = deltaMouseScreenSpace.y;
-			}
-
-			if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Right)) {
-				
-				controls.rotate = deltaMouseScreenSpace.x;
-			}
-		}
-
-		updateUIFrameData({ .mouseScreenPosition = sf::toCore((sf::Vector2f)mousePosition) });
-		updateScreenSpaceCameraControlRig(controls);
-	} // END is self managed window
 
 	m_Camera.updateComputedState(windowInitialExtents.y);
 
-	// Test just to make sure window updates every frame
-	m_EntityList.dummyUpdateShapes(deltaTime);
 }
 void Scene::render()
 {
@@ -217,6 +176,7 @@ void Scene::updateRenderConfig(RenderConfig renderConfig)
 
 void Scene::updateUIFrameData(UIFrameData frameData)
 {
+	std::unique_lock<std::shared_mutex> renderConfigLock(m_UIFrameDataMutex);
 	m_UIFrameData = frameData;
 
 	// test converting screen coordinates to world coordinates
@@ -290,4 +250,54 @@ void Scene::makeSnapshot(SnapshotData* pSnapshotData, PlainReply* pReply, uint8_
 
 	pReply->success = true;
 	strcpy(pReply->message, message.c_str());
+}
+
+void Scene::handleSelfManagedWindowUIEvents()
+{
+	if (!m_isWindowSelfManaged) {
+		return;
+	}
+	// Update mouse tracking
+	sf::Vector2i prevFrameMousePosition = m_selfManagedWindowMousePosition;
+	m_selfManagedWindowMousePosition = sf::Mouse::getPosition(*m_pWindow);
+	sf::Vector2i deltaMouseScreenSpace = m_selfManagedWindowMousePosition - prevFrameMousePosition;
+
+	ScreenSpaceControls controls;
+
+	while (const std::optional event = m_pWindow->pollEvent())
+	{
+		if (event->is<sf::Event::Closed>())
+			m_pWindow->close();
+
+		if (m_pWindow->hasFocus()) {
+			if (const sf::Event::MouseWheelScrolled* mouseWheelScrolled = event->getIf<sf::Event::MouseWheelScrolled>()) {
+
+				float scrollDelta = mouseWheelScrolled->delta;
+				controls.zoom = scrollDelta;
+			}
+
+			if (const sf::Event::MouseButtonPressed* MouseButtonPressed = event->getIf<sf::Event::MouseButtonPressed>()) {
+
+				if (MouseButtonPressed->button == sf::Mouse::Button::Middle) {
+					m_Camera.setTransform({ .position = Vec2(0,0), .orientation = 0, .scale = 13 });
+				}
+			}
+		}
+	}
+
+	if (m_pWindow->hasFocus()) {
+		if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
+
+			controls.moveX = deltaMouseScreenSpace.x;
+			controls.moveY = deltaMouseScreenSpace.y;
+		}
+
+		if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Right)) {
+
+			controls.rotate = deltaMouseScreenSpace.x;
+		}
+	}
+
+	updateUIFrameData({ .mouseScreenPosition = sf::toCore((sf::Vector2f)m_selfManagedWindowMousePosition) });
+	updateScreenSpaceCameraControlRig(controls);
 }

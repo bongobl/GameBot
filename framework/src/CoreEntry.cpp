@@ -107,7 +107,7 @@ extern "C" __declspec(dllexport) bool scene_updateFrame(InstanceData instanceDat
 {
 	if (Scene* pScene = openSceneForEditing(instanceData, (std::nullptr_t*)nullptr, std::string("scene_updateFrame")))
 	{
-		pScene->updateState(deltaTime);
+		pScene->stepFrame(deltaTime);
 		pScene->render();
 		closeSceneForEditing(instanceData);
 		return true;

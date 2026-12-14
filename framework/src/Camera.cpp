@@ -18,6 +18,7 @@ void Camera::updateComputedState(int initialWindowHeight)
 
 	const Transform& cameraTransform = getTransform();
 
+	// computes (pixels per camera unit) * (camera unit per world unit)
 	m_ComputedState.pixelsPerWorldUnit = (initialWindowHeight / 2.0f) / cameraTransform.scale;
 	m_ComputedState.cameraFromWorld = inverse(cameraTransform);
 	m_ComputedState.glsl_homogFromWorld = sf::Glsl::Mat4(m_sfHomogFromCamera * sf::fromCore(m_ComputedState.cameraFromWorld));
