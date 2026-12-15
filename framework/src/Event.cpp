@@ -13,14 +13,6 @@ static std::string mouseStringFromButtonNumber(int buttonNumber) {
 	}
 }
 
-Action::Action(std::string sampleBehaviorProse) : m_SampleBehaviorProse(sampleBehaviorProse) {
-
-}
-void Action::execute() 
-{
-	// TODO: will likely need a mutex here
-	std::cout << "Executing " << m_SampleBehaviorProse << std::endl;
-}
 
 EventManager::EventManager()
 {
@@ -28,42 +20,22 @@ EventManager::EventManager()
 }
 EventManager::~EventManager()
 {
-	// Clear event-action bindings, need to delete heap allocated actions arrays
-	std::unique_lock<std::shared_mutex> eventMapLock(m_ActionsFromEventMutex);
-
-	for (auto iter = m_ActionsFromEvent.begin(); iter != m_ActionsFromEvent.end(); ++iter) {
-
-		EventManager::ActionArrayT& actions = iter->second;
-
-		for (int i = 0; i < actions.size(); ++i) {
-			Action*& pCurrAction = actions.at(i);
-			std::cout << "deleting action " << pCurrAction->m_SampleBehaviorProse << std::endl;
-			delete pCurrAction;
-			pCurrAction = nullptr;
-		}
-	}
-
-	m_ActionsFromEvent.clear();
+	std::unique_lock<std::shared_mutex> lock(m_TrackedEventsMutex);
+	m_TrackedEvents.clear();
 }
 
 void EventManager::processFrameEvents()
 {
 	std::unique_lock<std::mutex> eventsLock(m_FrameEventQueueMutex);
-	std::shared_lock<std::shared_mutex> eventMapLock(m_ActionsFromEventMutex);
+	std::shared_lock<std::shared_mutex> eventMapLock(m_TrackedEventsMutex);
 
 	while (!m_FrameEventQueue.empty()) {
 		Event currEvent = m_FrameEventQueue.front();
 
-		const auto& eventAndActionsIter = m_ActionsFromEvent.find(currEvent.m_Identifier);
+		const auto& eventIdIter = m_TrackedEvents.find(currEvent.m_Identifier);
 
-		if (eventAndActionsIter != m_ActionsFromEvent.end()) {
-			const EventManager::ActionArrayT& actions = eventAndActionsIter->second;
-
-			std::cout << "---" << std::endl;
-			for (int i = 0; i < actions.size(); ++i) {
-				Action* pCurrAction = actions.at(i);
-				pCurrAction->execute();
-			}
+		if (eventIdIter != m_TrackedEvents.end()) {
+			std::cout <<"Event " << *eventIdIter << " happened" << std::endl;
 		}
 		m_FrameEventQueue.pop();
 	}
@@ -71,7 +43,7 @@ void EventManager::processFrameEvents()
 
 void EventManager::createUIEvent(EventCreationReply* pReply, UIEventCreationParams params)
 {
-	std::unique_lock<std::shared_mutex> eventMapLock(m_ActionsFromEventMutex);
+	std::unique_lock<std::shared_mutex> eventMapLock(m_TrackedEventsMutex);
 
 	std::string message = "";
 
@@ -79,19 +51,15 @@ void EventManager::createUIEvent(EventCreationReply* pReply, UIEventCreationPara
 	std::string uiElemStr = params.isMouse ? mouseStringFromButtonNumber(params.buttonNum) : std::string(params.keysym);
 
 	std::string identifier;
-	Action* pAction = nullptr;
 
 	if (params.isMouse) {
 		identifier = (params.onPress ? "MouseButtonPress-" : "MouseButtonRelease-") + uiElemStr;
-		pAction = new Action("sample action for mouse " + uiElemStr + (params.onPress ? " button press" : " button release"));
 	}
 	else {
 		identifier = (params.onPress ? "KeyPress-" : "KeyRelease-") + uiElemStr;
-		pAction = new Action("sample action for " + uiElemStr + (params.onPress ? " key press" : " key release"));
 	}
 
-	EventManager::ActionArrayT singleActionArray = { pAction };
-	auto [iter, wasInserted] = m_ActionsFromEvent.try_emplace(identifier, singleActionArray);
+	auto [iter, wasInserted] = m_TrackedEvents.emplace(identifier);
 
 	strcpy(pReply->identifier, identifier.c_str());
 
@@ -140,31 +108,20 @@ void EventManager::onUIEvent(UIEventData uiEventData)
 
 void EventManager::deleteEvent(PlainReply* pReply, const char* eventId)
 {
-	std::unique_lock<std::shared_mutex> eventMapLock(m_ActionsFromEventMutex);
+	std::unique_lock<std::shared_mutex> eventMapLock(m_TrackedEventsMutex);
 
 	std::string message = "";
-	auto iter = m_ActionsFromEvent.find(std::string(eventId));
+	auto iter = m_TrackedEvents.find(std::string(eventId));
 
-	if (iter == m_ActionsFromEvent.end()) {
+	if (iter == m_TrackedEvents.end()) {
 		message = "Event with identifier " + std::string(eventId) + " not found";
 		strcpy(pReply->message, message.c_str());
 		pReply->success = false;
 		return;
 	}
 
-	// delete actions associated with event
-	const EventManager::ActionArrayT& actions = iter->second;
-
-	std::cout << "---" << std::endl;
-	for (int i = 0; i < actions.size(); ++i) {
-		Action* pCurrAction = actions.at(i);
-		std::cout << "deleting action " << pCurrAction->m_SampleBehaviorProse << std::endl;
-		delete pCurrAction;
-		pCurrAction = nullptr;
-	}
-
 	// delete event itself
-	m_ActionsFromEvent.erase(iter);
+	m_TrackedEvents.erase(iter);
 	if (message == "") {
 		message = "Event with identifier " + std::string(eventId) + " successfully removed";
 	}
