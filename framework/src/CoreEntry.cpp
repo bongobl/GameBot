@@ -79,7 +79,7 @@ Scene* openSceneForEditing(InstanceData& instanceData, ReplyT* pReply, std::stri
 
 	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
 
-	pCoreData->m_SceneMutex.lock();
+	pCoreData->m_SceneMutex.lock_shared();
 
 	if (!pCoreData->m_pScene) {
 		std::cerr << "Core entry function " + functionName + "(): pCoreData->m_pScene was nullptr" << std::endl;
@@ -91,7 +91,7 @@ Scene* openSceneForEditing(InstanceData& instanceData, ReplyT* pReply, std::stri
 			strcpy(pReply->message, failureString.c_str());
 		}
 
-		pCoreData->m_SceneMutex.unlock();
+		pCoreData->m_SceneMutex.unlock_shared();
 		return nullptr;
 	}
 	return pCoreData->m_pScene;
@@ -100,7 +100,7 @@ Scene* openSceneForEditing(InstanceData& instanceData, ReplyT* pReply, std::stri
 void closeSceneForEditing(InstanceData& instanceData)
 {
 	CoreData* pCoreData = static_cast<CoreData*>(instanceData.pCoreData);
-	pCoreData->m_SceneMutex.unlock();
+	pCoreData->m_SceneMutex.unlock_shared();
 }
 
 extern "C" __declspec(dllexport) bool scene_updateFrame(InstanceData instanceData, float deltaTime)

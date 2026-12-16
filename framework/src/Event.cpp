@@ -16,7 +16,13 @@ static std::string mouseStringFromButtonNumber(int buttonNumber) {
 
 EventManager::EventManager()
 {
-
+	// Test code for StateNode
+	//using TestT = float;
+	//TestT target = 46.367f;
+	//std::shared_mutex targetMutex;
+	//StateNode<TestT> testState(target, targetMutex);
+	//Datum res = testState.calcValue();
+	//int b = 5;
 }
 EventManager::~EventManager()
 {

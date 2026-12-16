@@ -4,9 +4,6 @@ cmake_minimum_required(VERSION 3.22)
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 set_property(GLOBAL PROPERTY PREDEFINED_TARGETS_FOLDER "CMake")
 
-set(FRAMEWORK_DIR "${CMAKE_SOURCE_DIR}/framework")
-set(APP_DIR "${CMAKE_SOURCE_DIR}/app")
-
 
 ##################################   SFML   ##################################
 
@@ -23,17 +20,21 @@ add_subdirectory(external/SFML)
 
 set(SFML_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/external/SFML/include")
 
+##################################   All   ##################################
+
+set(FRAMEWORK_DIR "${CMAKE_SOURCE_DIR}/framework")
+set(FRAMEWORK_INCLUDE_DIR "${FRAMEWORK_DIR}/include")
+set(FRAMEWORK_SRC_DIR "${FRAMEWORK_DIR}/src")
+
+set(APP_DIR "${CMAKE_SOURCE_DIR}/app")
+
 ##################################   Core   ##################################
 project(GameBotCore)
-
-set(FRAMEWORK_INCLUDE_DIR "${FRAMEWORK_DIR}/include")
 
 set(ALL_INCLUDE_DIRS
 	"${FRAMEWORK_INCLUDE_DIR}"
     "${SFML_INCLUDE_DIR}"
 )
-
-set(FRAMEWORK_SRC_DIR "${FRAMEWORK_DIR}/src")
 
 set(CORE_HEADER_FILES
 	"${FRAMEWORK_INCLUDE_DIR}/GameBot/CoreEntry.h"
@@ -103,7 +104,6 @@ target_link_libraries(FrameworkTestApp GameBotAPI)
 
 
 ##############################   Copy python files specifically to target directory  ###########################
-
 
 set(PYTHON_APP_FILES
     "${APP_DIR}/FrameworkTestApp.py"
