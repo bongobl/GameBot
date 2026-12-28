@@ -23,7 +23,7 @@ struct EntityGeometry : public sf::VertexArray {
 	};
 };
 
-// Note: Must mirror API level EntityType for correct typecasting)
+// Note: Must mirror API level EntityType (for correct typecasting)
 enum class Core_Internal_EntityType
 {
 	Undefined = ENTITY_TYPE_UNDEFINED,
@@ -52,11 +52,9 @@ struct Entity {
 	};
 
 	Type m_Type;
-private:
-	// Local (parent from self)
+
 	Transform m_Transform;
 	Transform m_WorldTransform;
-public:
 
 	Color m_Color;
 	uint64_t m_Id;

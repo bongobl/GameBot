@@ -17,6 +17,20 @@ struct Transform {
     float scale = 1;
 };
 
+enum EntityState {
+    ENTITY_STATES_POSITION_X = 0,
+    ENTITY_STATES_POSITION_Y = 1,
+    ENTITY_STATES_POSITION = 2,
+    ENTITY_STATES_ORIENTATION = 3,
+    ENTITY_STATES_SCALE = 4,
+    ENTITY_STATES_TRANSFORM = 5,
+    ENTITY_STATES_COLOR = 6
+};
+
+enum NodeInputPort {
+    NODE_INPUT_PORT_UNUSED = 0
+};
+
 enum TransformApplyModes {
     TRANSFORM_APPLY_MODE_NONE = 0x0,
     TRANSFORM_APPLY_MODE_POSITION_AS_OFFSET = 1 << 0x0,

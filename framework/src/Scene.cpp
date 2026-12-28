@@ -135,6 +135,7 @@ void Scene::stepFrame(float deltaTime)
 		m_EntityList.dummyUpdateShapes(deltaTime);
 	}
 
+	m_EventManager.runNodeGraph();
 	// process accumulated events (do this after updating continuous motion states)
 	m_EventManager.processFrameEvents();
 

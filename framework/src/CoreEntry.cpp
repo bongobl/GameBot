@@ -246,11 +246,21 @@ extern "C" __declspec(dllexport) bool scene_makeSnapshot(InstanceData instanceDa
 	return false;
 }
 
+extern "C" __declspec(dllexport) bool scene_createStateNodeFromEntity(InstanceData instanceData, PlainReply* pReply, bool isReadNode, uint64_t entityId, EntityState entityState)
+{
+	if (Scene* pScene = openSceneForEditing(instanceData, pReply, std::string("scene_createStateNodeFromEntity"))) {
+		EventManager* pEventManager = pScene->getEventManager();
+
+		// TODO: using nullptr entity stub, fill in later with generalized "getEntityFromId"
+		pEventManager->createStateNodeFromEntity(isReadNode, nullptr, entityState);
+	}
+	return false;
+}
 extern "C" __declspec(dllexport) bool scene_createUIEvent(InstanceData instanceData, EventCreationReply* pReply, UIEventCreationParams params)
 {
 	if (Scene* pScene = openSceneForEditing(instanceData, pReply, std::string("scene_createUIEvent"))) {
-		EventManager* pEventTracker = pScene->getEventManager();
-		pEventTracker->createUIEvent(pReply, params);
+		EventManager* pEventManager = pScene->getEventManager();
+		pEventManager->createUIEvent(pReply, params);
 		closeSceneForEditing(instanceData);
 		return pReply->success;
 	}
@@ -260,8 +270,8 @@ extern "C" __declspec(dllexport) bool scene_createUIEvent(InstanceData instanceD
 extern "C" __declspec(dllexport) bool scene_deleteEvent(InstanceData instanceData, PlainReply* pReply, char* eventId)
 {
 	if (Scene* pScene = openSceneForEditing(instanceData, pReply, std::string("scene_deleteEvent"))) {
-		EventManager* pEventTracker = pScene->getEventManager();
-		pEventTracker->deleteEvent(pReply, eventId);
+		EventManager* pEventManager = pScene->getEventManager();
+		pEventManager->deleteEvent(pReply, eventId);
 		closeSceneForEditing(instanceData);
 		return pReply->success;
 	}

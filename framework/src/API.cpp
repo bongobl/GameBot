@@ -154,6 +154,14 @@ extern "C" __declspec(dllexport) bool GameBot_Instance_Intialize(HGameBotInstanc
         return false;
     }
 
+    PfnCore_Scene_CreateStateNodeFromEntity pfnCore_Scene_CreateStateNodeFromEntity = (PfnCore_Scene_CreateStateNodeFromEntity)GetProcAddress(hDll, "scene_createStateNodeFromEntity");
+
+    if (pfnCore_Scene_CreateStateNodeFromEntity == NULL) {
+        fprintf(stderr, "GameBot_Instance_Intialize: CoreEntry function scene_createStateNodeFromEntity could not load\n");
+        FreeLibrary(hDll);
+        return false;
+    }
+
     PfnCore_Scene_CreateUIEvent pfnCore_Scene_CreateUIEvent = (PfnCore_Scene_CreateUIEvent)GetProcAddress(hDll, "scene_createUIEvent");
 
     if (pfnCore_Scene_CreateUIEvent == NULL) {
@@ -194,6 +202,8 @@ extern "C" __declspec(dllexport) bool GameBot_Instance_Intialize(HGameBotInstanc
         .pfnCore_Scene_RemoveEntity = pfnCore_Scene_RemoveEntity,
         .pfnCore_Scene_RemoveAllEntities = pfnCore_Scene_removeAllEntities,
         .pfnCore_Scene_MakeSnapshot = pfnCore_Scene_MakeSnapshot,
+
+        .pfnCore_Scene_CreateStateNodeFromEntity = pfnCore_Scene_CreateStateNodeFromEntity,
 
         .pfnCore_Scene_CreateUIEvent = pfnCore_Scene_CreateUIEvent,
         .pfnCore_Scene_DeleteEvent = pfnCore_Scene_DeleteEvent,
@@ -422,10 +432,22 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_MakeSnapshot(HGameBotInstanc
     return result;
 }
 
+extern "C" __declspec(dllexport) bool GameBot_Scene_CreateStateNodeFromEntity(HGameBotInstance instance, PlainReply* pReply, bool isReadNode, uint64_t entityId, EntityState entityState)
+{
+    if (!instance.pData) {
+        fprintf(stderr, "GameBot_Scene_CreateStateNodeFromEntity: instance.pData was null\n");
+        pReply->success = false;
+        strcpy(pReply->message, "App did not call GameBot_Scene_RemoveAllEntities() from its underlying framework correctly");
+        return false;
+    }
+
+    InstanceData* pInstanceData = (InstanceData*)instance.pData;
+    return pInstanceData->pfnCore_Scene_CreateStateNodeFromEntity(*pInstanceData, pReply, isReadNode, entityId, entityState);
+}
 extern "C" __declspec(dllexport) bool GameBot_Scene_CreateUIEvent(HGameBotInstance instance, EventCreationReply* pReply, UIEventCreationParams params)
 {
     if (!instance.pData) {
-        fprintf(stderr, "GameBot_Scene_RemoveAllEntities: instance.pData was null\n");
+        fprintf(stderr, "GameBot_Scene_CreateUIEvent: instance.pData was null\n");
         pReply->success = false;
         strcpy(pReply->message, "App did not call GameBot_Scene_RemoveAllEntities() from its underlying framework correctly");
         return false;
