@@ -28,7 +28,7 @@ enum EntityState {
 };
 
 enum NodeInputPort {
-    NODE_INPUT_PORT_UNUSED = 0
+    NODE_INPUT_PORT_ONLY = 0
 };
 
 enum TransformApplyModes {
@@ -148,6 +148,12 @@ struct EntityDataReply {
     bool success = false;
     char message[MAX_REPLY_MESSAGE_LENGTH] = "UNINITIALIZED_MESSAGE";
     EntityData entityData;
+};
+
+struct NodeCreationReply {
+    bool success = false;
+    char message[MAX_REPLY_MESSAGE_LENGTH] = "UNINITIALIZED_MESSAGE";
+    uint64_t nodeId = -1;
 };
 
 struct EventCreationReply {

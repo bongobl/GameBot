@@ -245,7 +245,7 @@ void runEntityParentingTest(HGameBotInstance instance)
 	{
 		std::cerr << "GameBot framework: " << addEntityReply.message << std::endl;
 	}
-	uint64_t rectId = addEntityReply.entityId;
+	uint64_t rectangleId = addEntityReply.entityId;
 
 	system("pause");
 	if (!GameBot_Scene_AddEntity(
@@ -267,7 +267,7 @@ void runEntityParentingTest(HGameBotInstance instance)
 				.point2 = { -1, -0.7f },
 				.point3 = { 1, 0 }
 			},
-			.parentEntityId = rectId
+			.parentEntityId = rectangleId
 		})
 		)
 
@@ -292,6 +292,79 @@ void runEntityParentingTest(HGameBotInstance instance)
 	}
 }
 
+void runNodeGraphTest(HGameBotInstance instance)
+{
+	PlainReply plainReply;
+	AddEntityReply addEntityReply;
+	NodeCreationReply nodeCreationReply;
+
+	system("pause");
+	if (!GameBot_Scene_AddEntity(
+		instance,
+		&addEntityReply,
+		{
+			.entityType = ENTITY_TYPE_ELLIPSE,
+			.transform = {
+				.position = {
+					.x = -2.5f,
+					.y = 3.26f
+				},
+				.orientation = 0,
+				.scale = 1
+			},
+			.color = { .red = 1, .green = 0, .blue = 0, .alpha = 1 },
+			.ellipse = {
+				.halfExtents = { 1, 2 }
+			},
+			.transformSpace = TRANSFORM_SPACE_WORLD
+		})
+		)
+
+	{
+		std::cerr << "GameBot framework: " << addEntityReply.message << std::endl;
+	}
+
+	uint64_t ellipseId = addEntityReply.entityId;
+
+	system("pause");
+	if (!GameBot_Scene_AddEntity(
+		instance,
+		&addEntityReply,
+		{
+			.entityType = ENTITY_TYPE_RECTANGLE,
+			.transform = {
+				.position = {
+					.x = 12,
+					.y = -4
+				},
+				.orientation = 0,
+				.scale = 1
+			},
+			.color = { .red = 1, .green = 0, .blue = 1, .alpha = 1 },
+			.ellipse = {
+				.halfExtents = { 2, 1.5f }
+			},
+			.transformSpace = TRANSFORM_SPACE_WORLD
+		})
+		)
+
+	{
+		std::cerr << "GameBot framework: " << addEntityReply.message << std::endl;
+	}
+
+	uint64_t rectangleId = addEntityReply.entityId;
+
+	GameBot_Scene_CreateStateNodeFromEntity(instance, &nodeCreationReply, true, ellipseId, EntityState::ENTITY_STATES_POSITION_X);
+	uint64_t nodeAId = nodeCreationReply.nodeId;
+	GameBot_Scene_CreateStateNodeFromEntity(instance, &nodeCreationReply, false, rectangleId, EntityState::ENTITY_STATES_POSITION_X);
+	uint64_t nodeBId = nodeCreationReply.nodeId;
+
+	system("pause");
+	if (!GameBot_Scene_LinkNodes(instance, &plainReply, nodeAId, nodeBId, NODE_INPUT_PORT_ONLY))
+	{
+		std::cerr << "GameBot framework: " << plainReply.message << std::endl;
+	}
+}
 int main(void)
 {
 	HGameBotInstance instance = {};
@@ -303,7 +376,7 @@ int main(void)
 	// Create an isolated window with a handle value of 0
 	int windowHwnd = 0;
 	GameBot_Scene_Init(instance, windowHwnd, { .gridViewMode = GRID_VIEW_MODE_BACKGROUND, .showTransforms = false });
-	std::thread testThread(runShapesLatticeTest, instance);
+	std::thread testThread(runNodeGraphTest, instance);
 
 
 	auto prevTime = std::chrono::steady_clock::now();

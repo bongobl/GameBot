@@ -128,6 +128,8 @@ public:
 		int& zOrder,
 		std::string* pMessage = nullptr);
 
+	bool getEntityFromId(Entity* &pEntity, uint64_t id);
+
 
 	void dummyUpdateShapes(float deltaTime);
 	void draw(sf::RenderWindow& window, const Camera& camera, const RenderConfig& renderConfig);

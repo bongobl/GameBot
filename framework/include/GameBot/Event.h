@@ -5,6 +5,7 @@
 #include <queue>
 #include <mutex>
 #include <unordered_set>
+#include <map>
 #include <shared_mutex>
 #include <iostream>
 
@@ -12,12 +13,13 @@ struct Entity;
 struct Datum {
 
 	enum class Type {
-		Bool = 0,
-		Int = 1,
-		Float = 2,
-		Vec2 = 3,
-		Transform = 4,
-		Color = 5
+		Undefined = 0,
+		Bool = 1,
+		Int = 2,
+		Float = 3,
+		Vec2 = 4,
+		Transform = 5,
+		Color = 6
 	};
 
 	Type m_Type;
@@ -94,11 +96,13 @@ struct Node {
 
 	Type m_Type;
 	std::shared_mutex m_PortsMutex;
+	uint64_t m_Id;
 
-	Node(Type type) : m_Type(type) {}
+	Node(uint64_t id, Type type) : m_Id(id), m_Type(type) {}
 	virtual ~Node() {}
-	virtual Datum calcDatum() = 0;
-	virtual void execute() {}
+	virtual Datum::Type getOutputDatumType() const { return Datum::Type::Undefined; }
+	virtual Datum calcOutputDatum() = 0;
+	virtual void execute() {} // Only for exeutable nodes
 };
 
 struct StateReadNode : Node {
@@ -107,12 +111,16 @@ struct StateReadNode : Node {
 	std::shared_mutex& m_DatumMutex;
 	Datum m_Datum;
 
-	StateReadNode(Datum::Type m_DatumType, const void* pTrackedState, std::shared_mutex& mutex)
-		: Node(Node::Type::StateRead), m_pTrackedState(pTrackedState), m_DatumMutex(mutex), m_Datum({.m_Type = m_DatumType})
+	StateReadNode(uint64_t id, Datum::Type datumType, const void* pTrackedState, std::shared_mutex& mutex)
+		: Node(id, Node::Type::StateRead), m_pTrackedState(pTrackedState), m_DatumMutex(mutex), m_Datum({.m_Type = datumType })
 	{
 	}
 
-	Datum calcDatum() override {
+	Datum::Type getOutputDatumType() const override {
+		return m_Datum.m_Type;
+	}
+
+	Datum calcOutputDatum() override {
 		std::shared_lock<std::shared_mutex> lock(m_DatumMutex);
 
 		m_Datum.loadValue(m_pTrackedState);
@@ -122,18 +130,18 @@ struct StateReadNode : Node {
 
 struct StateWriteNode : Node {
 
+	Datum::Type m_TrackedDatumType;
 	void* m_pTrackedState;
 
 	std::shared_mutex& m_DatumMutex;
-	Datum m_Datum;
 
 	Node* m_pSourceNodePort;
 
-	StateWriteNode(Datum::Type m_DatumType, void* pTrackedState, std::shared_mutex& mutex)
-		: Node(Node::Type::StateWrite), m_pTrackedState(pTrackedState), m_DatumMutex(mutex), m_pSourceNodePort(nullptr)
+	StateWriteNode(uint64_t id, Datum::Type datumType, void* pTrackedState, std::shared_mutex& mutex)
+		: Node(id, Node::Type::StateWrite), m_TrackedDatumType(datumType), m_pTrackedState(pTrackedState), m_DatumMutex(mutex), m_pSourceNodePort(nullptr)
 	{}
 
-	Datum calcDatum() override {
+	Datum calcOutputDatum() override {
 		std::cerr << "StateWriteNode::calcValue(): no value to calculate for StateWriteNode" << std::endl;
 		return {};
 	}
@@ -144,7 +152,7 @@ struct StateWriteNode : Node {
 		if (m_pSourceNodePort == nullptr) {
 			return;
 		}
-		Datum datumToWrite = m_pSourceNodePort->calcDatum();
+		Datum datumToWrite = m_pSourceNodePort->calcOutputDatum();
 
 		std::unique_lock<std::shared_mutex> datumLock(m_DatumMutex);
 		datumToWrite.storeValue(m_pTrackedState);
@@ -170,8 +178,10 @@ class EventManager {
 	std::unordered_set<Event::IdentifierT> m_TrackedEvents;
 
 	// All nodes
-	mutable std::shared_mutex m_AllNodesMutex;
-	std::vector<Node*> m_AllNodes;
+	mutable std::shared_mutex m_NodeFromIdMutex;
+	std::map<uint64_t, Node*> m_NodeFromId;
+
+	uint64_t m_NextNodeId;
 
 public:
 
@@ -185,8 +195,13 @@ public:
 	void deleteEvent(PlainReply* pReply, const char* eventId);
 
 	// Node creation
-	bool createStateNodeFromEntity(bool isReadNode, Entity* pEntity, EntityState entityState);
-	bool linkNodes(Node* pSource, Node* pDest, NodeInputPort destPort);
+	bool createStateNodeFromEntity(NodeCreationReply* pReply, bool isReadNode, Entity* pEntity, EntityState entityState);
+	bool linkNodes(Node* pSource, Node* pDest, NodeInputPort destPort, std::string& message);
+
+	void API_linkNodes(PlainReply* pReply, uint64_t sourceNodeId, uint64_t destNodeId, NodeInputPort destPort);
 	EventManager(const EventManager& other) = delete;
 	EventManager operator=(const EventManager& other) = delete;
+
+private:
+	Node* getNodeFromId(uint64_t nodeId);
 };

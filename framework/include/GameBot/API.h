@@ -61,7 +61,8 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_GetEntityData(HGameBotInstan
 extern "C" __declspec(dllexport) bool GameBot_Scene_RemoveEntity(HGameBotInstance instance, PlainReply* pReply, uint64_t entityId);
 extern "C" __declspec(dllexport) bool GameBot_Scene_RemoveAllEntities(HGameBotInstance instance, PlainReply* pReply);
 extern "C" __declspec(dllexport) bool GameBot_Scene_MakeSnapshot(HGameBotInstance instance, PlainReply* pReply, HSnapshot* pSnapshot, uint8_t transformSpace);
-extern "C" __declspec(dllexport) bool GameBot_Scene_CreateStateNodeFromEntity(HGameBotInstance instance, PlainReply* pReply, bool isReadNode, uint64_t entityId, EntityState entityState);
+extern "C" __declspec(dllexport) bool GameBot_Scene_CreateStateNodeFromEntity(HGameBotInstance instance, NodeCreationReply* pReply, bool isReadNode, uint64_t entityId, EntityState entityState);
+extern "C" __declspec(dllexport) bool GameBot_Scene_LinkNodes(HGameBotInstance instance, PlainReply* pReply, uint64_t sourceNodeId, uint64_t destNodeId, NodeInputPort destPort);
 extern "C" __declspec(dllexport) bool GameBot_Scene_CreateUIEvent(HGameBotInstance instance, EventCreationReply* pReply, UIEventCreationParams params);
 extern "C" __declspec(dllexport) bool GameBot_Scene_DeleteEvent(HGameBotInstance instance, PlainReply* pReply, char* eventId);
 

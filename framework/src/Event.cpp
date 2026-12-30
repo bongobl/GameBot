@@ -15,7 +15,7 @@ static std::string mouseStringFromButtonNumber(int buttonNumber) {
 }
 
 
-EventManager::EventManager()
+EventManager::EventManager() : m_NextNodeId(0)
 {
 }
 EventManager::~EventManager()
@@ -26,10 +26,10 @@ EventManager::~EventManager()
 
 void EventManager::runNodeGraph()
 {
-	std::shared_lock<std::shared_mutex> eventMapLock(m_AllNodesMutex);
+	std::shared_lock<std::shared_mutex> eventMapLock(m_NodeFromIdMutex);
 
-	for (auto iter = m_AllNodes.begin(); iter != m_AllNodes.end(); ++iter) {
-		Node* pCurrNode = *iter;
+	for (auto iter = m_NodeFromId.begin(); iter != m_NodeFromId.end(); ++iter) {
+		Node* pCurrNode = iter->second;
 		pCurrNode->execute();
 	}
 }
@@ -185,29 +185,34 @@ static Datum::Type datumTypeFromEntityState(EntityState state)
 	return {};
 }
 
-bool EventManager::createStateNodeFromEntity(bool isReadNode, Entity* pEntity, EntityState entityState)
+bool EventManager::createStateNodeFromEntity(NodeCreationReply* pReply, bool isReadNode, Entity* pEntity, EntityState entityState)
 {
-
 	Datum::Type datumType = datumTypeFromEntityState(entityState);
 	void* pTrackedState = datumPointerFromEntityState(entityState, pEntity);
 	Node* pNodeToAdd = nullptr;
 	if(isReadNode) {
 
 		// Construt node
-		pNodeToAdd = new StateReadNode(datumType, pTrackedState, pEntity->m_Mutex);
+		pNodeToAdd = new StateReadNode(m_NextNodeId, datumType, pTrackedState, pEntity->m_Mutex);
 	}
 	else {
 		// Construt node
-		pNodeToAdd = new StateWriteNode(datumType, pTrackedState, pEntity->m_Mutex);
+		pNodeToAdd = new StateWriteNode(m_NextNodeId, datumType, pTrackedState, pEntity->m_Mutex);
 	}
 	
 	// Add node
-	std::unique_lock<std::shared_mutex> nodesLock(m_AllNodesMutex);
-	m_AllNodes.push_back(pNodeToAdd);
+	std::unique_lock<std::shared_mutex> nodesLock(m_NodeFromIdMutex);
+	m_NodeFromId[m_NextNodeId] = pNodeToAdd;
+
+	++m_NextNodeId;
+
+	*pReply = {
+		.success = true, .message = "State node created successfully", .nodeId = pNodeToAdd->m_Id
+	};
 	return true;
 }
 
-bool EventManager::linkNodes(Node* pSource, Node* pDest, NodeInputPort destPort)
+bool EventManager::linkNodes(Node* pSource, Node* pDest, NodeInputPort destPort, std::string &message)
 {
 	switch (pDest->m_Type) {
 	case Node::Type::StateRead: {
@@ -220,6 +225,11 @@ bool EventManager::linkNodes(Node* pSource, Node* pDest, NodeInputPort destPort)
 		// No need to read destPort here since StateWrite nodes only have the one input port
 		StateWriteNode* pStateWriteNode = static_cast<StateWriteNode*>(pDest);
 
+		if (pSource->getOutputDatumType() != pStateWriteNode->m_TrackedDatumType) {
+			std::cout << "Source node output does not match destination port input" << std::endl;
+			message = "Source node output does not match destination port input";
+			return false;
+		}
 		// Link
 		std::unique_lock<std::shared_mutex> portsLock(pDest->m_PortsMutex);
 		pStateWriteNode->m_pSourceNodePort = pSource;
@@ -229,6 +239,56 @@ bool EventManager::linkNodes(Node* pSource, Node* pDest, NodeInputPort destPort)
 		std::cerr << "EventManager::linkNodes(): Unhandled node type with value " << (int)pDest->m_Type << std::endl;
 		exit(1);
 	}// End switch
-
+	
 	return false;
+}
+
+void EventManager::API_linkNodes(PlainReply* pReply, uint64_t sourceNodeId, uint64_t destNodeId, NodeInputPort destPort)
+{
+	std::shared_lock<std::shared_mutex> nodesLock(m_NodeFromIdMutex);
+
+	std::string message = "";
+
+	Node* pSourceNode = getNodeFromId(sourceNodeId);
+	Node* pDestNode = getNodeFromId(destNodeId);
+
+
+	if (!pSourceNode) {
+		std::cerr << "API_linkNodes(): source node with id " << sourceNodeId << " not found" << std::endl;
+		message = "Error: Source node with id " + std::to_string(sourceNodeId) + " not found";
+		strcpy(pReply->message, message.c_str());
+		pReply->success = false;
+		return;
+	}
+
+	if (!pDestNode) {
+		std::cerr << "API_linkNodes(): destination node with id " << destNodeId << " not found" << std::endl;
+		message = "Error: Destination node with id " + std::to_string(destNodeId) + " not found";
+		strcpy(pReply->message, message.c_str());
+		pReply->success = false;
+		return;
+	}
+
+	pReply->success = linkNodes(pSourceNode, pDestNode, destPort, message);
+
+	if (!pReply->success) {
+		strcpy(pReply->message, message.c_str());
+		return;
+	}
+
+	if (message == "") {
+		message = "Nodes linked successfully";
+	}
+
+	strcpy(pReply->message, message.c_str());
+}
+
+Node* EventManager::getNodeFromId(uint64_t nodeId)
+{
+	auto mapIter = m_NodeFromId.find(nodeId);
+
+	if (mapIter != m_NodeFromId.end()) {
+		return mapIter->second;
+	}
+	return nullptr;
 }

@@ -27,7 +27,8 @@ extern "C" __declspec(dllexport) bool scene_removeEntity(InstanceData instanceDa
 extern "C" __declspec(dllexport) bool scene_removeAllEntities(InstanceData instanceData, PlainReply* pReply);
 extern "C" __declspec(dllexport) bool scene_makeSnapshot(InstanceData instanceData, PlainReply* pReply, SnapshotData* pSnapshot, uint8_t transformSpace);
 
-extern "C" __declspec(dllexport) bool scene_createStateNodeFromEntity(InstanceData instanceData, PlainReply* pReply, bool isReadNode, uint64_t entityId, EntityState entityState);
+extern "C" __declspec(dllexport) bool scene_createStateNodeFromEntity(InstanceData instanceData, NodeCreationReply* pReply, bool isReadNode, uint64_t entityId, EntityState entityState);
+extern "C" __declspec(dllexport) bool scene_linkNodes(InstanceData instanceData, PlainReply* pReply, uint64_t sourceNodeId, uint64_t destNodeId, NodeInputPort destPort);
 
 extern "C" __declspec(dllexport) bool scene_createUIEvent(InstanceData instanceData, EventCreationReply* pReply, UIEventCreationParams params);
 extern "C" __declspec(dllexport) bool scene_deleteEvent(InstanceData instanceData, PlainReply* pReply, char* eventId);

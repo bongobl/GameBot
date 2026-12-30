@@ -246,13 +246,44 @@ extern "C" __declspec(dllexport) bool scene_makeSnapshot(InstanceData instanceDa
 	return false;
 }
 
-extern "C" __declspec(dllexport) bool scene_createStateNodeFromEntity(InstanceData instanceData, PlainReply* pReply, bool isReadNode, uint64_t entityId, EntityState entityState)
+extern "C" __declspec(dllexport) bool scene_createStateNodeFromEntity(InstanceData instanceData, NodeCreationReply* pReply, bool isReadNode, uint64_t entityId, EntityState entityState)
 {
+
+	// TODO: move to one (or more) of the scene internals
 	if (Scene* pScene = openSceneForEditing(instanceData, pReply, std::string("scene_createStateNodeFromEntity"))) {
+
+		EntityList* pEntityList = pScene->getEntityList();
+		Entity* pEntity = nullptr; 
+		
+		if (!pEntityList->getEntityFromId(pEntity, entityId))
+		{
+			std::cerr << "scene_createStateNodeFromEntity(): Entity id " << entityId << " not found" << std::endl;
+
+			std::string message = "No entity with a given ID of " + std::to_string(entityId) + " found";
+			strcpy(pReply->message, message.c_str());
+			pReply->success = false;
+			closeSceneForEditing(instanceData);
+			return false;
+		}
+
 		EventManager* pEventManager = pScene->getEventManager();
 
-		// TODO: using nullptr entity stub, fill in later with generalized "getEntityFromId"
-		pEventManager->createStateNodeFromEntity(isReadNode, nullptr, entityState);
+		pEventManager->createStateNodeFromEntity(pReply, isReadNode, pEntity, entityState);
+
+		closeSceneForEditing(instanceData);
+		return pReply->success;
+	}
+	return false;
+}
+
+extern "C" __declspec(dllexport) bool scene_linkNodes(InstanceData instanceData, PlainReply* pReply, uint64_t sourceNodeId, uint64_t destNodeId, NodeInputPort destPort)
+{
+	if (Scene* pScene = openSceneForEditing(instanceData, pReply, std::string("scene_linkNodes"))) {
+
+		EventManager* pEventManager = pScene->getEventManager();
+		pEventManager->API_linkNodes(pReply, sourceNodeId, destNodeId, destPort);
+		closeSceneForEditing(instanceData);
+		return pReply->success;
 	}
 	return false;
 }

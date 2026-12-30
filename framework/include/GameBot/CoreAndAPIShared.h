@@ -32,7 +32,8 @@ typedef bool (*PfnCore_Scene_RemoveEntity)(InstanceData, PlainReply*, uint16_t);
 typedef bool (*PfnCore_Scene_RemoveAllEntities)(InstanceData, PlainReply*);
 typedef bool (*PfnCore_Scene_MakeSnapshot)(InstanceData, PlainReply*, SnapshotData*, uint8_t);
 
-typedef bool (*PfnCore_Scene_CreateStateNodeFromEntity)(InstanceData, PlainReply*, bool, uint64_t, EntityState);
+typedef bool (*PfnCore_Scene_CreateStateNodeFromEntity)(InstanceData, NodeCreationReply*, bool, uint64_t, EntityState);
+typedef bool (*PfnCore_Scene_LinkNodes)(InstanceData, PlainReply*, uint64_t, uint64_t, NodeInputPort);
 
 typedef bool (*PfnCore_Scene_CreateUIEvent)(InstanceData, EventCreationReply*, UIEventCreationParams);
 typedef bool (*PfnCore_Scene_DeleteEvent)(InstanceData, PlainReply*, char*);
@@ -64,6 +65,8 @@ struct InstanceData
     PfnCore_Scene_MakeSnapshot pfnCore_Scene_MakeSnapshot;
 
     PfnCore_Scene_CreateStateNodeFromEntity pfnCore_Scene_CreateStateNodeFromEntity;
+    PfnCore_Scene_LinkNodes pfnCore_Scene_LinkNodes;
+
     PfnCore_Scene_CreateUIEvent pfnCore_Scene_CreateUIEvent;
     PfnCore_Scene_DeleteEvent pfnCore_Scene_DeleteEvent;
 

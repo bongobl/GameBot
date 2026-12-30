@@ -536,6 +536,22 @@ bool EntityList::changeEntityZOrderInParent(
 
 	return true;
 }
+
+bool EntityList::getEntityFromId(Entity*& pEntity, uint64_t id)
+{
+	std::shared_lock<std::shared_mutex> mapLock(m_EntityIterFromIdMutex);
+
+	std::string message = "";
+
+	IterT* pEntityIter = getEntityIter(id);
+	if (!pEntityIter) {
+		return false;
+	}
+
+	pEntity = **pEntityIter;
+	return true;
+}
+
 void EntityList::dummyUpdateShapes(float deltaTime) {
 
 	m_RootEntity.updateDummy(deltaTime);
