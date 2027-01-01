@@ -354,9 +354,9 @@ void runNodeGraphTest(HGameBotInstance instance)
 
 	uint64_t rectangleId = addEntityReply.entityId;
 
-	GameBot_Scene_CreateStateNodeFromEntity(instance, &nodeCreationReply, true, ellipseId, EntityState::ENTITY_STATES_POSITION_X);
+	GameBot_Scene_CreateStateNodeFromEntity(instance, &nodeCreationReply, true, ellipseId, EntityState::ENTITY_STATE_LOCAL_POSITION_X);
 	uint64_t nodeAId = nodeCreationReply.nodeId;
-	GameBot_Scene_CreateStateNodeFromEntity(instance, &nodeCreationReply, false, rectangleId, EntityState::ENTITY_STATES_POSITION_X);
+	GameBot_Scene_CreateStateNodeFromEntity(instance, &nodeCreationReply, false, rectangleId, EntityState::ENTITY_STATE_LOCAL_POSITION_X);
 	uint64_t nodeBId = nodeCreationReply.nodeId;
 
 	system("pause");

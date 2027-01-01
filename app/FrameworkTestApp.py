@@ -186,7 +186,7 @@ def runEntityParentingTest():
         )
     ):
         print(f"GameBot framework: {addEntityReply.message.decode('utf-8')}")
-    rectId = addEntityReply.entityId;
+    rectangleId = addEntityReply.entityId;
 
     input("Press Enter")
     if not gameBotFramework.AddEntity(
@@ -201,7 +201,7 @@ def runEntityParentingTest():
                 point2 = gb.Vec2(-1, -0.7), 
                 point3 = gb.Vec2(1, 0)
             ),
-            parentEntityId = rectId
+            parentEntityId = rectangleId
         )
     ):
         print(f"GameBot framework: {addEntityReply.message.decode('utf-8')}")
@@ -219,6 +219,53 @@ def runEntityParentingTest():
     ):
         print(f"GameBot framework: {plainReply.message.decode('utf-8')}")
 
+def runNodeGraphTest():
+
+    gameBotFramework = window.framework
+
+    addEntityReply = gb.AddEntityReply()
+    plainReply = gb.PlainReply()
+    nodeCreationReply = gb.NodeCreationReply()
+
+    input("Press Enter")
+    if not gameBotFramework.AddEntity(
+        addEntityReply,
+        gb.EntityData(
+            entityType = gb.EntityType.ELLIPSE, 
+            transform = gb.Transform(position = gb.Vec2(x = -2.5, y = 3.26), orientation = 0, scale = 1),
+            color = gb.Color(red = 1, green = 0, blue = 0, alpha = 1),
+            ellipse = gb.EllipseData(halfExtents = gb.Vec2(3, 2)),
+            transformSpace = gb.TransformSpace.WORLD
+        )
+    ):
+        print(f"GameBot framework: {addEntityReply.message.decode('utf-8')}")
+
+    ellipseId = addEntityReply.entityId
+
+    input("Press Enter")
+    if not gameBotFramework.AddEntity(
+        addEntityReply,
+        gb.EntityData(
+            entityType = gb.EntityType.RECTANGLE, 
+            transform = gb.Transform(position = gb.Vec2(x = 12, y = -4), orientation = 0, scale = 1),
+            color = gb.Color(red = 1, green = 0, blue = 1, alpha = 1),
+            rectangle = gb.RectangleData(halfExtents = gb.Vec2(2, 1.5)),
+            transformSpace = gb.TransformSpace.WORLD
+        )
+    ):
+        print(f"GameBot framework: {addEntityReply.message.decode('utf-8')}")
+
+    rectangleId = addEntityReply.entityId;
+
+    gameBotFramework.CreateStateNodeFromEntity(nodeCreationReply, True, ellipseId, gb.EntityState.LOCAL_POSITION_X)
+    nodeAId = nodeCreationReply.nodeId;
+    gameBotFramework.CreateStateNodeFromEntity(nodeCreationReply, False, rectangleId, gb.EntityState.LOCAL_POSITION_X)
+    nodeBId = nodeCreationReply.nodeId;
+
+    input("Press Enter")
+    if not gameBotFramework.LinkNodes(plainReply, nodeAId, nodeBId, gb.NodeInputPort.ONLY):
+        print(f"GameBot framework: {plainReply.message.decode('utf-8')}")
+
 
 if __name__ == "__main__":
 
@@ -226,7 +273,7 @@ if __name__ == "__main__":
     # create UI
     window = gb.Window(name = "Framework Test App", windowSize="1920x1480")    
     
-    testThread = threading.Thread(target = runShapesLatticeTest)
+    testThread = threading.Thread(target = runNodeGraphTest)
     testThread.start()
 
     # run UI

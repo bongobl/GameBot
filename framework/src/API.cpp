@@ -441,7 +441,7 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_MakeSnapshot(HGameBotInstanc
     return result;
 }
 
-extern "C" __declspec(dllexport) bool GameBot_Scene_CreateStateNodeFromEntity(HGameBotInstance instance, NodeCreationReply* pReply, bool isReadNode, uint64_t entityId, EntityState entityState)
+extern "C" __declspec(dllexport) bool GameBot_Scene_CreateStateNodeFromEntity(HGameBotInstance instance, NodeCreationReply* pReply, bool isReadNode, uint64_t entityId, int entityState)
 {
     if (!instance.pData) {
         fprintf(stderr, "GameBot_Scene_CreateStateNodeFromEntity: instance.pData was null\n");
@@ -454,7 +454,7 @@ extern "C" __declspec(dllexport) bool GameBot_Scene_CreateStateNodeFromEntity(HG
     return pInstanceData->pfnCore_Scene_CreateStateNodeFromEntity(*pInstanceData, pReply, isReadNode, entityId, entityState);
 }
 
-extern "C" __declspec(dllexport) bool GameBot_Scene_LinkNodes(HGameBotInstance instance, PlainReply* pReply, uint64_t sourceNodeId, uint64_t destNodeId, NodeInputPort destPort)
+extern "C" __declspec(dllexport) bool GameBot_Scene_LinkNodes(HGameBotInstance instance, PlainReply* pReply, uint64_t sourceNodeId, uint64_t destNodeId, int destPort)
 {
     if (!instance.pData) {
         fprintf(stderr, "GameBot_Scene_LinkNodes: instance.pData was null\n");

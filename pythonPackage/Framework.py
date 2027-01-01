@@ -111,6 +111,12 @@ class Framework(ctypes.Structure):
         self.runtimeLib.GameBot_Scene_MakeSnapshot.argtypes = [Framework, ctypes.POINTER(PlainReply), ctypes.POINTER(Snapshot), c_uint8]
         self.runtimeLib.GameBot_Scene_MakeSnapshot.restype = ctypes.c_bool
 
+        self.runtimeLib.GameBot_Scene_CreateStateNodeFromEntity.argtypes = [Framework, ctypes.POINTER(NodeCreationReply), ctypes.c_bool, ctypes.c_uint64, ctypes.c_int]
+        self.runtimeLib.GameBot_Scene_CreateStateNodeFromEntity.restype = ctypes.c_bool
+
+        self.runtimeLib.GameBot_Scene_LinkNodes.argtypes = [Framework, ctypes.POINTER(PlainReply), ctypes.c_uint64, ctypes.c_uint64, ctypes.c_int]
+        self.runtimeLib.GameBot_Scene_LinkNodes.restype = ctypes.c_bool
+
         self.runtimeLib.GameBot_Scene_CreateUIEvent.argtypes = [Framework, ctypes.POINTER(EventCreationReply), UIEventCreationParams]
         self.runtimeLib.GameBot_Scene_CreateUIEvent.restype = ctypes.c_bool
 
@@ -208,6 +214,12 @@ class Framework(ctypes.Structure):
 
     def RemoveAllEntities(self, outReply):
         return self.runtimeLib.GameBot_Scene_RemoveAllEntities(self, ctypes.byref(outReply))
+    
+    def CreateStateNodeFromEntity(self, outReply, isReadNode, entityId, entityState):
+        return self.runtimeLib.GameBot_Scene_CreateStateNodeFromEntity(self, ctypes.byref(outReply), isReadNode, entityId, entityState)
+
+    def LinkNodes(self, outReply, sourceNodeId, destNodeId, destPort):
+        return self.runtimeLib.GameBot_Scene_LinkNodes(self, ctypes.byref(outReply), sourceNodeId, destNodeId, destPort)
 
     def CreateUIEvent(self, outReply, params):
         return self.runtimeLib.GameBot_Scene_CreateUIEvent(self, ctypes.byref(outReply), params)

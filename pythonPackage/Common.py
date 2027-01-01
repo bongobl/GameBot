@@ -86,6 +86,19 @@ MODIFY_TRANSFORM_DESC = (
     "Choose 'local' for this transform to be applied in the space of the entity's parent. "
     "Choose 'world' to apply it in world space"
 )
+
+class EntityState(IntEnum):
+    LOCAL_POSITION_X = 0
+    LOCAL_POSITION_Y = 1
+    LOCAL_POSITION = 2
+    LOCAL_ORIENTATION = 3
+    LOCAL_SCALE = 4
+    LOCAL_TRANSFORM = 5
+    COLOR = 6
+
+class NodeInputPort(IntEnum):
+    ONLY = 0
+
 class TransformApplyModes(IntEnum):
     NONE = 0x0
     POSITION_AS_OFFSET = 1 << 0x0
@@ -758,6 +771,24 @@ class NumEntitiesReply(ctypes.Structure):
 
 class EventCreationReplyMCPPayload(PlainReplyMCPPayload):
     identifier: str = Field(..., description="unique identifier for this event")
+
+
+class NodeCreationReply(ctypes.Structure):
+
+    _fields_ = [
+        ("success", ctypes.c_bool),
+        ("message", ctypes.c_char * MAX_REPLY_MESSAGE_LENGTH),
+        ("nodeId", ctypes.c_uint64),
+    ]
+
+    def __init__(self, success = False, message = b"UNINITIALIZED_MESSAGE", nodeId = -1):
+        self.success = success
+        self.message = message
+        self.nodeId = nodeId
+
+    def __str__(self):
+        return f"(NodeCreationReply: success = {self.success}, message = {self.message.decode('utf-8')}, nodeId = {self.nodeId})"
+
 
 class EventCreationReply(ctypes.Structure):
     

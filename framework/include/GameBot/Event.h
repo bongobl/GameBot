@@ -107,38 +107,36 @@ struct Node {
 
 struct StateReadNode : Node {
 	
-	const void* m_pTrackedState;
-	std::shared_mutex& m_DatumMutex;
-	Datum m_Datum;
+	Datum::Type m_TrackedDatumType;
+	std::function<Datum()> m_fnReadState;
+	
 
-	StateReadNode(uint64_t id, Datum::Type datumType, const void* pTrackedState, std::shared_mutex& mutex)
-		: Node(id, Node::Type::StateRead), m_pTrackedState(pTrackedState), m_DatumMutex(mutex), m_Datum({.m_Type = datumType })
+	StateReadNode(uint64_t id, Datum::Type datumType, std::function<Datum()> fnReadState)
+		: Node(id, Node::Type::StateRead), m_TrackedDatumType(datumType), m_fnReadState(fnReadState)
 	{
 	}
 
 	Datum::Type getOutputDatumType() const override {
-		return m_Datum.m_Type;
+		return m_TrackedDatumType;
 	}
 
 	Datum calcOutputDatum() override {
-		std::shared_lock<std::shared_mutex> lock(m_DatumMutex);
+		
+		Datum datum = m_fnReadState();
 
-		m_Datum.loadValue(m_pTrackedState);
-		return m_Datum;
+		return datum;
 	}
 };
 
 struct StateWriteNode : Node {
 
 	Datum::Type m_TrackedDatumType;
-	void* m_pTrackedState;
-
-	std::shared_mutex& m_DatumMutex;
+	std::function<void(Datum)> m_fnWriteState;
 
 	Node* m_pSourceNodePort;
 
-	StateWriteNode(uint64_t id, Datum::Type datumType, void* pTrackedState, std::shared_mutex& mutex)
-		: Node(id, Node::Type::StateWrite), m_TrackedDatumType(datumType), m_pTrackedState(pTrackedState), m_DatumMutex(mutex), m_pSourceNodePort(nullptr)
+	StateWriteNode(uint64_t id, Datum::Type datumType, std::function<void(Datum)> fnWriteState)
+		: Node(id, Node::Type::StateWrite), m_TrackedDatumType(datumType), m_fnWriteState(fnWriteState), m_pSourceNodePort(nullptr)
 	{}
 
 	Datum calcOutputDatum() override {
@@ -154,8 +152,8 @@ struct StateWriteNode : Node {
 		}
 		Datum datumToWrite = m_pSourceNodePort->calcOutputDatum();
 
-		std::unique_lock<std::shared_mutex> datumLock(m_DatumMutex);
-		datumToWrite.storeValue(m_pTrackedState);
+		m_fnWriteState(datumToWrite);
+		
 	}
 };
 

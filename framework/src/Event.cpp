@@ -142,19 +142,19 @@ void EventManager::deleteEvent(PlainReply* pReply, const char* eventId)
 static void* datumPointerFromEntityState(EntityState state, Entity* pEntity)
 {
 	switch (state) {
-		case ENTITY_STATES_POSITION_X:
+		case ENTITY_STATE_LOCAL_POSITION_X:
 			return &pEntity->m_Transform.position.x;
-		case ENTITY_STATES_POSITION_Y:
+		case ENTITY_STATE_LOCAL_POSITION_Y:
 			return &pEntity->m_Transform.position.y;
-		case ENTITY_STATES_POSITION:
+		case ENTITY_STATE_LOCAL_POSITION:
 			return &pEntity->m_Transform.position;
-		case ENTITY_STATES_ORIENTATION:
+		case ENTITY_STATE_LOCAL_ORIENTATION:
 			return &pEntity->m_Transform.orientation;
-		case ENTITY_STATES_SCALE:
+		case ENTITY_STATE_LOCAL_SCALE:
 			return &pEntity->m_Transform.scale;
-		case ENTITY_STATES_TRANSFORM:
+		case ENTITY_STATE_LOCAL_TRANSFORM:
 			return &pEntity->m_Transform;
-		case ENTITY_STATES_COLOR:
+		case ENTITY_STATE_COLOR:
 			return &pEntity->m_Color;
 	}
 	std::cerr << "getDatumPointer(): Unhandled EntityState case for state with value " << (int)state << std::endl;
@@ -165,19 +165,19 @@ static void* datumPointerFromEntityState(EntityState state, Entity* pEntity)
 static Datum::Type datumTypeFromEntityState(EntityState state)
 {
 	switch (state) {
-	case ENTITY_STATES_POSITION_X:
+	case ENTITY_STATE_LOCAL_POSITION_X:
 		return Datum::Type::Float;
-	case ENTITY_STATES_POSITION_Y:
+	case ENTITY_STATE_LOCAL_POSITION_Y:
 		return Datum::Type::Float;
-	case ENTITY_STATES_POSITION:
+	case ENTITY_STATE_LOCAL_POSITION:
 		return Datum::Type::Vec2;
-	case ENTITY_STATES_ORIENTATION:
+	case ENTITY_STATE_LOCAL_ORIENTATION:
 		return Datum::Type::Float;
-	case ENTITY_STATES_SCALE:
+	case ENTITY_STATE_LOCAL_SCALE:
 		return Datum::Type::Float;
-	case ENTITY_STATES_TRANSFORM:
+	case ENTITY_STATE_LOCAL_TRANSFORM:
 		return Datum::Type::Transform;
-	case ENTITY_STATES_COLOR:
+	case ENTITY_STATE_COLOR:
 		return Datum::Type::Color;
 	}
 	std::cerr << "datumTypeFromEntityState(): Unhandled EntityState case for state with value " << (int)state << std::endl;
@@ -185,6 +185,23 @@ static Datum::Type datumTypeFromEntityState(EntityState state)
 	return {};
 }
 
+static void handleEntitySyncTransforms(EntityState state, Entity* pEntity)
+{
+	switch (state) {
+	case ENTITY_STATE_LOCAL_POSITION_X:
+	case ENTITY_STATE_LOCAL_POSITION_Y:
+	case ENTITY_STATE_LOCAL_POSITION:
+	case ENTITY_STATE_LOCAL_ORIENTATION:
+	case ENTITY_STATE_LOCAL_SCALE:
+	case ENTITY_STATE_LOCAL_TRANSFORM:
+		pEntity->syncTransforms(true);
+	case ENTITY_STATE_COLOR:
+		return;
+	// TODO: add global transforms here and pEntity->syncTransforms(false)
+	}
+	std::cerr << "handleEntitySyncTransforms(): Unhandled EntityState case for state with value " << (int)state << std::endl;
+	exit(1);
+}
 bool EventManager::createStateNodeFromEntity(NodeCreationReply* pReply, bool isReadNode, Entity* pEntity, EntityState entityState)
 {
 	Datum::Type datumType = datumTypeFromEntityState(entityState);
@@ -192,12 +209,27 @@ bool EventManager::createStateNodeFromEntity(NodeCreationReply* pReply, bool isR
 	Node* pNodeToAdd = nullptr;
 	if(isReadNode) {
 
+		auto fnReadState = [=]() {
+			std::shared_lock<std::shared_mutex> lock(pEntity->m_Mutex);
+			Datum datum = {.m_Type = datumType };
+
+			datum.loadValue(pTrackedState);
+			return datum;
+		};
+
 		// Construt node
-		pNodeToAdd = new StateReadNode(m_NextNodeId, datumType, pTrackedState, pEntity->m_Mutex);
+		pNodeToAdd = new StateReadNode(m_NextNodeId, datumType, fnReadState);
 	}
 	else {
+
+		auto fnWriteState = [=](Datum datum) {
+			std::unique_lock<std::shared_mutex> lock(pEntity->m_Mutex);
+			datum.storeValue(pTrackedState);
+			handleEntitySyncTransforms(entityState, pEntity);
+		};
+
 		// Construt node
-		pNodeToAdd = new StateWriteNode(m_NextNodeId, datumType, pTrackedState, pEntity->m_Mutex);
+		pNodeToAdd = new StateWriteNode(m_NextNodeId, datumType, fnWriteState);
 	}
 	
 	// Add node
@@ -226,8 +258,8 @@ bool EventManager::linkNodes(Node* pSource, Node* pDest, NodeInputPort destPort,
 		StateWriteNode* pStateWriteNode = static_cast<StateWriteNode*>(pDest);
 
 		if (pSource->getOutputDatumType() != pStateWriteNode->m_TrackedDatumType) {
-			std::cout << "Source node output does not match destination port input" << std::endl;
-			message = "Source node output does not match destination port input";
+			std::cout << "Source node output type does not match destination port input type" << std::endl;
+			message = "Source node output type does not match destination port input type";
 			return false;
 		}
 		// Link

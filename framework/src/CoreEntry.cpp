@@ -246,7 +246,7 @@ extern "C" __declspec(dllexport) bool scene_makeSnapshot(InstanceData instanceDa
 	return false;
 }
 
-extern "C" __declspec(dllexport) bool scene_createStateNodeFromEntity(InstanceData instanceData, NodeCreationReply* pReply, bool isReadNode, uint64_t entityId, EntityState entityState)
+extern "C" __declspec(dllexport) bool scene_createStateNodeFromEntity(InstanceData instanceData, NodeCreationReply* pReply, bool isReadNode, uint64_t entityId, int entityState)
 {
 
 	// TODO: move to one (or more) of the scene internals
@@ -268,7 +268,7 @@ extern "C" __declspec(dllexport) bool scene_createStateNodeFromEntity(InstanceDa
 
 		EventManager* pEventManager = pScene->getEventManager();
 
-		pEventManager->createStateNodeFromEntity(pReply, isReadNode, pEntity, entityState);
+		pEventManager->createStateNodeFromEntity(pReply, isReadNode, pEntity, (EntityState)entityState);
 
 		closeSceneForEditing(instanceData);
 		return pReply->success;
@@ -276,12 +276,12 @@ extern "C" __declspec(dllexport) bool scene_createStateNodeFromEntity(InstanceDa
 	return false;
 }
 
-extern "C" __declspec(dllexport) bool scene_linkNodes(InstanceData instanceData, PlainReply* pReply, uint64_t sourceNodeId, uint64_t destNodeId, NodeInputPort destPort)
+extern "C" __declspec(dllexport) bool scene_linkNodes(InstanceData instanceData, PlainReply* pReply, uint64_t sourceNodeId, uint64_t destNodeId, int destPort)
 {
 	if (Scene* pScene = openSceneForEditing(instanceData, pReply, std::string("scene_linkNodes"))) {
 
 		EventManager* pEventManager = pScene->getEventManager();
-		pEventManager->API_linkNodes(pReply, sourceNodeId, destNodeId, destPort);
+		pEventManager->API_linkNodes(pReply, sourceNodeId, destNodeId, (NodeInputPort)destPort);
 		closeSceneForEditing(instanceData);
 		return pReply->success;
 	}

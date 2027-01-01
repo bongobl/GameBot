@@ -28,12 +28,12 @@ typedef bool (*PfnCore_Scene_GetCameraTransform)(InstanceData, TransformReply*);
 typedef bool (*PfnCore_Scene_AddEntity)(InstanceData, AddEntityReply*, EntityData);
 typedef bool (*PfnCore_Scene_ModifyEntity)(InstanceData, PlainReply*, EntityData);
 typedef bool (*PfnCore_Scene_GetEntityData)(InstanceData, EntityDataReply*, EntityQuerySpec);
-typedef bool (*PfnCore_Scene_RemoveEntity)(InstanceData, PlainReply*, uint16_t);
+typedef bool (*PfnCore_Scene_RemoveEntity)(InstanceData, PlainReply*, uint64_t);
 typedef bool (*PfnCore_Scene_RemoveAllEntities)(InstanceData, PlainReply*);
 typedef bool (*PfnCore_Scene_MakeSnapshot)(InstanceData, PlainReply*, SnapshotData*, uint8_t);
 
-typedef bool (*PfnCore_Scene_CreateStateNodeFromEntity)(InstanceData, NodeCreationReply*, bool, uint64_t, EntityState);
-typedef bool (*PfnCore_Scene_LinkNodes)(InstanceData, PlainReply*, uint64_t, uint64_t, NodeInputPort);
+typedef bool (*PfnCore_Scene_CreateStateNodeFromEntity)(InstanceData, NodeCreationReply*, bool, uint64_t, int);
+typedef bool (*PfnCore_Scene_LinkNodes)(InstanceData, PlainReply*, uint64_t, uint64_t, int);
 
 typedef bool (*PfnCore_Scene_CreateUIEvent)(InstanceData, EventCreationReply*, UIEventCreationParams);
 typedef bool (*PfnCore_Scene_DeleteEvent)(InstanceData, PlainReply*, char*);
